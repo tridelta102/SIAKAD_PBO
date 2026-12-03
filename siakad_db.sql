@@ -153,6 +153,8 @@ CREATE TABLE Schedules (
   day         ENUM('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday') NOT NULL,
   start_hour  INT NOT NULL,
   end_hour    INT NOT NULL,
+  registration_status ENUM('Open','Closed') NOT NULL,
+  quota INT UNSIGNED NULL,
   id_subject  INT UNSIGNED NOT NULL,
   id_program  INT UNSIGNED NOT NULL,
   id_faculty  INT UNSIGNED NOT NULL,

@@ -1,13 +1,34 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package siakad.model;
 
-/**
- *
- * @author ACER
- */
-public class Users {
+public abstract class Users {
+    private int id_user;
+    private String username;
+    private String password;
+    private String role;
+
+    protected Users(int id_user, String username, String password, String role) {
+        this.id_user = id_user;
+        this.username = username;
+        this.password = password;
+        this.role = role;
+    }
+
+    public int getId_user() {
+        return id_user;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public abstract String getRole();
+    public abstract String getName();
+    public abstract String getIdentifier();
+    
     
 }

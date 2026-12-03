@@ -28,21 +28,105 @@ public class LecturerView extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
+        lblWelcome = new javax.swing.JLabel();
+        jSeparator1 = new javax.swing.JSeparator();
+        btnLogout = new javax.swing.JButton();
+        tabLecturer = new javax.swing.JTabbedPane();
+        Schedules = new javax.swing.JPanel();
+        panelTasks = new javax.swing.JPanel();
+        panelGrading = new javax.swing.JPanel();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        jLabel1.setText("SIAKAD - Lecturer Dashboard");
+
+        lblWelcome.setText("Welcome,");
+
+        btnLogout.setBackground(new java.awt.Color(204, 0, 0));
+        btnLogout.setText("Log Out");
+        btnLogout.addActionListener(this::btnLogoutActionPerformed);
+
+        tabLecturer.setTabPlacement(javax.swing.JTabbedPane.LEFT);
+
+        javax.swing.GroupLayout SchedulesLayout = new javax.swing.GroupLayout(Schedules);
+        Schedules.setLayout(SchedulesLayout);
+        SchedulesLayout.setHorizontalGroup(
+            SchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 749, Short.MAX_VALUE)
+        );
+        SchedulesLayout.setVerticalGroup(
+            SchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 446, Short.MAX_VALUE)
+        );
+
+        tabLecturer.addTab("Schedules", Schedules);
+
+        javax.swing.GroupLayout panelTasksLayout = new javax.swing.GroupLayout(panelTasks);
+        panelTasks.setLayout(panelTasksLayout);
+        panelTasksLayout.setHorizontalGroup(
+            panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 749, Short.MAX_VALUE)
+        );
+        panelTasksLayout.setVerticalGroup(
+            panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 446, Short.MAX_VALUE)
+        );
+
+        tabLecturer.addTab("Tasks", panelTasks);
+
+        javax.swing.GroupLayout panelGradingLayout = new javax.swing.GroupLayout(panelGrading);
+        panelGrading.setLayout(panelGradingLayout);
+        panelGradingLayout.setHorizontalGroup(
+            panelGradingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 749, Short.MAX_VALUE)
+        );
+        panelGradingLayout.setVerticalGroup(
+            panelGradingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 446, Short.MAX_VALUE)
+        );
+
+        tabLecturer.addTab("Grading", panelGrading);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGap(23, 23, 23)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(tabLecturer)
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                        .addComponent(jLabel1)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lblWelcome)
+                        .addGap(12, 12, 12)
+                        .addComponent(btnLogout))
+                    .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.LEADING))
+                .addGap(24, 24, 24))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(25, 25, 25)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(lblWelcome)
+                    .addComponent(btnLogout))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(tabLecturer, javax.swing.GroupLayout.PREFERRED_SIZE, 446, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(23, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnLogoutActionPerformed
 
     /**
      * @param args the command line arguments
@@ -70,5 +154,13 @@ public class LecturerView extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel Schedules;
+    private javax.swing.JButton btnLogout;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JSeparator jSeparator1;
+    private javax.swing.JLabel lblWelcome;
+    private javax.swing.JPanel panelGrading;
+    private javax.swing.JPanel panelTasks;
+    private javax.swing.JTabbedPane tabLecturer;
     // End of variables declaration//GEN-END:variables
 }

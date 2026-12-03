@@ -38,6 +38,22 @@ public class AdminView extends javax.swing.JFrame {
         panelSubjects = new javax.swing.JPanel();
         panelSchedules = new javax.swing.JPanel();
         panelRoom = new javax.swing.JPanel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        TableRoom = new javax.swing.JTable();
+        jLabel2 = new javax.swing.JLabel();
+        lblRoom = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        txtIdRoom = new javax.swing.JTextField();
+        jLabel4 = new javax.swing.JLabel();
+        txtRoomCode = new javax.swing.JTextField();
+        jLabel5 = new javax.swing.JLabel();
+        txtRoomLocation = new javax.swing.JTextField();
+        jLabel6 = new javax.swing.JLabel();
+        txtRoomCapacity = new javax.swing.JTextField();
+        btnAddRoom = new javax.swing.JButton();
+        btnUpdateRoom = new javax.swing.JButton();
+        btnDeleteRoom = new javax.swing.JButton();
+        btnClearRoom = new javax.swing.JButton();
         panelProgramsFaculty = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -57,7 +73,7 @@ public class AdminView extends javax.swing.JFrame {
         panelStudents.setLayout(panelStudentsLayout);
         panelStudentsLayout.setHorizontalGroup(
             panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 698, Short.MAX_VALUE)
+            .addGap(0, 1071, Short.MAX_VALUE)
         );
         panelStudentsLayout.setVerticalGroup(
             panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -70,7 +86,7 @@ public class AdminView extends javax.swing.JFrame {
         panelLecturers.setLayout(panelLecturersLayout);
         panelLecturersLayout.setHorizontalGroup(
             panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 698, Short.MAX_VALUE)
+            .addGap(0, 1071, Short.MAX_VALUE)
         );
         panelLecturersLayout.setVerticalGroup(
             panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -83,7 +99,7 @@ public class AdminView extends javax.swing.JFrame {
         panelSubjects.setLayout(panelSubjectsLayout);
         panelSubjectsLayout.setHorizontalGroup(
             panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 698, Short.MAX_VALUE)
+            .addGap(0, 1071, Short.MAX_VALUE)
         );
         panelSubjectsLayout.setVerticalGroup(
             panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -96,7 +112,7 @@ public class AdminView extends javax.swing.JFrame {
         panelSchedules.setLayout(panelSchedulesLayout);
         panelSchedulesLayout.setHorizontalGroup(
             panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 698, Short.MAX_VALUE)
+            .addGap(0, 1071, Short.MAX_VALUE)
         );
         panelSchedulesLayout.setVerticalGroup(
             panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -105,15 +121,119 @@ public class AdminView extends javax.swing.JFrame {
 
         tabAdmin.addTab("Schedules", panelSchedules);
 
+        TableRoom.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane2.setViewportView(TableRoom);
+
+        jLabel2.setText("Room Data");
+
+        lblRoom.setText("Total Room: -");
+
+        jLabel3.setText("Room ID");
+
+        jLabel4.setText("Room Code");
+
+        txtRoomCode.addActionListener(this::txtRoomCodeActionPerformed);
+
+        jLabel5.setText("Room Location");
+
+        jLabel6.setText("Room Capacity");
+
+        txtRoomCapacity.addActionListener(this::txtRoomCapacityActionPerformed);
+
+        btnAddRoom.setText("Add");
+        btnAddRoom.addActionListener(this::btnAddRoomActionPerformed);
+
+        btnUpdateRoom.setText("Update");
+        btnUpdateRoom.addActionListener(this::btnUpdateRoomActionPerformed);
+
+        btnDeleteRoom.setText("Delete");
+        btnDeleteRoom.addActionListener(this::btnDeleteRoomActionPerformed);
+
+        btnClearRoom.setText("Clear");
+
         javax.swing.GroupLayout panelRoomLayout = new javax.swing.GroupLayout(panelRoom);
         panelRoom.setLayout(panelRoomLayout);
         panelRoomLayout.setHorizontalGroup(
             panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 698, Short.MAX_VALUE)
+            .addGroup(panelRoomLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel2)
+                    .addGroup(panelRoomLayout.createSequentialGroup()
+                        .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 570, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblRoom))
+                        .addGap(36, 36, 36)
+                        .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtIdRoom)
+                            .addComponent(txtRoomCode)
+                            .addComponent(txtRoomLocation)
+                            .addComponent(txtRoomCapacity)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelRoomLayout.createSequentialGroup()
+                                .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, panelRoomLayout.createSequentialGroup()
+                                        .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(jLabel3)
+                                            .addComponent(jLabel4)
+                                            .addComponent(jLabel5)
+                                            .addComponent(jLabel6))
+                                        .addGap(0, 0, Short.MAX_VALUE))
+                                    .addGroup(panelRoomLayout.createSequentialGroup()
+                                        .addGap(0, 149, Short.MAX_VALUE)
+                                        .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                            .addComponent(btnDeleteRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(btnAddRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                .addGap(18, 18, 18)
+                                .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(btnUpdateRoom, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btnClearRoom, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE))))))
+                .addContainerGap())
         );
         panelRoomLayout.setVerticalGroup(
             panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 452, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelRoomLayout.createSequentialGroup()
+                .addComponent(jLabel2)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelRoomLayout.createSequentialGroup()
+                        .addComponent(jLabel3)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtIdRoom, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jLabel4)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtRoomCode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jLabel5)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtRoomLocation, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jLabel6)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtRoomCapacity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(83, 83, 83)
+                        .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnAddRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnUpdateRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(btnClearRoom, javax.swing.GroupLayout.DEFAULT_SIZE, 35, Short.MAX_VALUE)
+                            .addComponent(btnDeleteRoom, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                    .addGroup(panelRoomLayout.createSequentialGroup()
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 405, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblRoom)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         tabAdmin.addTab("Rooms", panelRoom);
@@ -122,7 +242,7 @@ public class AdminView extends javax.swing.JFrame {
         panelProgramsFaculty.setLayout(panelProgramsFacultyLayout);
         panelProgramsFacultyLayout.setHorizontalGroup(
             panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 698, Short.MAX_VALUE)
+            .addGap(0, 1071, Short.MAX_VALUE)
         );
         panelProgramsFacultyLayout.setVerticalGroup(
             panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -173,6 +293,26 @@ public class AdminView extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnLogoutActionPerformed
 
+    private void txtRoomCodeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtRoomCodeActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtRoomCodeActionPerformed
+
+    private void txtRoomCapacityActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtRoomCapacityActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtRoomCapacityActionPerformed
+
+    private void btnAddRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddRoomActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnAddRoomActionPerformed
+
+    private void btnUpdateRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateRoomActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnUpdateRoomActionPerformed
+
+    private void btnDeleteRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteRoomActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnDeleteRoomActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -199,9 +339,21 @@ public class AdminView extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTable TableRoom;
+    private javax.swing.JButton btnAddRoom;
+    private javax.swing.JButton btnClearRoom;
+    private javax.swing.JButton btnDeleteRoom;
     private javax.swing.JButton btnLogout;
+    private javax.swing.JButton btnUpdateRoom;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JSeparator jSeparator1;
+    private javax.swing.JLabel lblRoom;
     private javax.swing.JLabel lblWelcome;
     private javax.swing.JPanel panelLecturers;
     private javax.swing.JPanel panelProgramsFaculty;
@@ -210,5 +362,9 @@ public class AdminView extends javax.swing.JFrame {
     private javax.swing.JPanel panelStudents;
     private javax.swing.JPanel panelSubjects;
     private javax.swing.JTabbedPane tabAdmin;
+    private javax.swing.JTextField txtIdRoom;
+    private javax.swing.JTextField txtRoomCapacity;
+    private javax.swing.JTextField txtRoomCode;
+    private javax.swing.JTextField txtRoomLocation;
     // End of variables declaration//GEN-END:variables
 }

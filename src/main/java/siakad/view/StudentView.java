@@ -34,11 +34,35 @@ public class StudentView extends javax.swing.JFrame {
         btnLogout = new javax.swing.JButton();
         tabStudent = new javax.swing.JTabbedPane();
         panelRegistration = new javax.swing.JPanel();
+        jLabel3 = new javax.swing.JLabel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tableRegistration = new javax.swing.JTable();
+        jLabel5 = new javax.swing.JLabel();
+        btnStudentEnroll = new javax.swing.JButton();
         panelStudentCard = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tableStudentCard = new javax.swing.JTable();
+        lblPeriodSC = new javax.swing.JLabel();
+        lblTotalCredits = new javax.swing.JLabel();
+        comboPeriod = new javax.swing.JComboBox<>();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        btnCancelClass = new javax.swing.JButton();
         panelAssignment = new javax.swing.JPanel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        tabelTaskStudent = new javax.swing.JTable();
+        jLabel6 = new javax.swing.JLabel();
+        comboClass = new javax.swing.JComboBox<>();
+        btnSubmit = new javax.swing.JButton();
+        jLabel7 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        lblTaskName = new javax.swing.JLabel();
+        jScrollPane4 = new javax.swing.JScrollPane();
+        textAreaTask = new javax.swing.JTextArea();
+        jLabel9 = new javax.swing.JLabel();
+        lblDeadline = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setPreferredSize(new java.awt.Dimension(878, 545));
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel1.setText("SIAKAD - Student Dashboard");
@@ -51,41 +75,213 @@ public class StudentView extends javax.swing.JFrame {
 
         tabStudent.setTabPlacement(javax.swing.JTabbedPane.LEFT);
 
+        jLabel3.setText("Currently Open Classes");
+
+        tableRegistration.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane2.setViewportView(tableRegistration);
+
+        btnStudentEnroll.setText("Enroll");
+
         javax.swing.GroupLayout panelRegistrationLayout = new javax.swing.GroupLayout(panelRegistration);
         panelRegistration.setLayout(panelRegistrationLayout);
         panelRegistrationLayout.setHorizontalGroup(
             panelRegistrationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 733, Short.MAX_VALUE)
+            .addGroup(panelRegistrationLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelRegistrationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 742, Short.MAX_VALUE)
+                    .addGroup(panelRegistrationLayout.createSequentialGroup()
+                        .addComponent(jLabel3)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jLabel5)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnStudentEnroll)))
+                .addContainerGap())
         );
         panelRegistrationLayout.setVerticalGroup(
             panelRegistrationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 448, Short.MAX_VALUE)
+            .addGroup(panelRegistrationLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelRegistrationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3)
+                    .addComponent(jLabel5)
+                    .addComponent(btnStudentEnroll))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 364, Short.MAX_VALUE)
+                .addGap(45, 45, 45))
         );
 
         tabStudent.addTab("Registrations", panelRegistration);
+
+        tableStudentCard.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane1.setViewportView(tableStudentCard);
+
+        lblPeriodSC.setText("Period: ");
+
+        lblTotalCredits.setText("Total Credits : -");
+
+        jLabel2.setText("Semester Grade: -");
+
+        jLabel4.setText("Student Card Code: -");
+
+        btnCancelClass.setText("Cancel Class");
+        btnCancelClass.addActionListener(this::btnCancelClassActionPerformed);
 
         javax.swing.GroupLayout panelStudentCardLayout = new javax.swing.GroupLayout(panelStudentCard);
         panelStudentCard.setLayout(panelStudentCardLayout);
         panelStudentCardLayout.setHorizontalGroup(
             panelStudentCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 733, Short.MAX_VALUE)
+            .addGroup(panelStudentCardLayout.createSequentialGroup()
+                .addGap(6, 6, 6)
+                .addGroup(panelStudentCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelStudentCardLayout.createSequentialGroup()
+                        .addComponent(jLabel4)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lblPeriodSC)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(comboPeriod, javax.swing.GroupLayout.PREFERRED_SIZE, 112, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(24, 24, 24)
+                        .addComponent(btnCancelClass))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 748, Short.MAX_VALUE)))
+            .addGroup(panelStudentCardLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblTotalCredits)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jLabel2)
+                .addContainerGap())
         );
         panelStudentCardLayout.setVerticalGroup(
             panelStudentCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 448, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelStudentCardLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelStudentCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblPeriodSC)
+                    .addComponent(comboPeriod, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel4)
+                    .addComponent(btnCancelClass))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 382, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelStudentCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel2)
+                    .addComponent(lblTotalCredits))
+                .addGap(13, 13, 13))
         );
 
+        lblPeriodSC.getAccessibleContext().setAccessibleName("Period: ");
+
         tabStudent.addTab("Student Card", panelStudentCard);
+
+        tabelTaskStudent.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane3.setViewportView(tabelTaskStudent);
+
+        jLabel6.setText("Select Class : ");
+
+        comboClass.addActionListener(this::comboClassActionPerformed);
+
+        btnSubmit.setText("Submit");
+        btnSubmit.addActionListener(this::btnSubmitActionPerformed);
+
+        jLabel7.setText("Task Title : ");
+
+        jLabel8.setText("Description :");
+
+        lblTaskName.setText("-");
+
+        textAreaTask.setColumns(20);
+        textAreaTask.setRows(5);
+        jScrollPane4.setViewportView(textAreaTask);
+
+        jLabel9.setText("Deadline : ");
+
+        lblDeadline.setText("-");
 
         javax.swing.GroupLayout panelAssignmentLayout = new javax.swing.GroupLayout(panelAssignment);
         panelAssignment.setLayout(panelAssignmentLayout);
         panelAssignmentLayout.setHorizontalGroup(
             panelAssignmentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 733, Short.MAX_VALUE)
+            .addGroup(panelAssignmentLayout.createSequentialGroup()
+                .addGroup(panelAssignmentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelAssignmentLayout.createSequentialGroup()
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnSubmit))
+                    .addGroup(panelAssignmentLayout.createSequentialGroup()
+                        .addGap(21, 21, 21)
+                        .addGroup(panelAssignmentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 727, Short.MAX_VALUE)
+                            .addComponent(jScrollPane4)
+                            .addGroup(panelAssignmentLayout.createSequentialGroup()
+                                .addGroup(panelAssignmentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(panelAssignmentLayout.createSequentialGroup()
+                                        .addComponent(jLabel9)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(lblDeadline))
+                                    .addGroup(panelAssignmentLayout.createSequentialGroup()
+                                        .addComponent(jLabel7)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(lblTaskName))
+                                    .addGroup(panelAssignmentLayout.createSequentialGroup()
+                                        .addComponent(jLabel6)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(comboClass, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addComponent(jLabel8))
+                                .addGap(0, 0, Short.MAX_VALUE)))))
+                .addContainerGap())
         );
         panelAssignmentLayout.setVerticalGroup(
             panelAssignmentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 448, Short.MAX_VALUE)
+            .addGroup(panelAssignmentLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelAssignmentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel6)
+                    .addComponent(comboClass, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(panelAssignmentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel7)
+                    .addComponent(lblTaskName))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel8)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelAssignmentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel9)
+                    .addComponent(lblDeadline))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
+                .addComponent(btnSubmit)
+                .addGap(80, 80, 80))
         );
 
         tabStudent.addTab("Assignments", panelAssignment);
@@ -129,6 +325,18 @@ public class StudentView extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnLogoutActionPerformed
 
+    private void btnCancelClassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelClassActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnCancelClassActionPerformed
+
+    private void comboClassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_comboClassActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_comboClassActionPerformed
+
+    private void btnSubmitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSubmitActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnSubmitActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -155,13 +363,38 @@ public class StudentView extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCancelClass;
     private javax.swing.JButton btnLogout;
+    private javax.swing.JButton btnStudentEnroll;
+    private javax.swing.JButton btnSubmit;
+    private javax.swing.JComboBox<String> comboClass;
+    private javax.swing.JComboBox<String> comboPeriod;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JSeparator jSeparator1;
+    private javax.swing.JLabel lblDeadline;
+    private javax.swing.JLabel lblPeriodSC;
+    private javax.swing.JLabel lblTaskName;
+    private javax.swing.JLabel lblTotalCredits;
     private javax.swing.JLabel lblWelcome;
     private javax.swing.JPanel panelAssignment;
     private javax.swing.JPanel panelRegistration;
     private javax.swing.JPanel panelStudentCard;
     private javax.swing.JTabbedPane tabStudent;
+    private javax.swing.JTable tabelTaskStudent;
+    private javax.swing.JTable tableRegistration;
+    private javax.swing.JTable tableStudentCard;
+    private javax.swing.JTextArea textAreaTask;
     // End of variables declaration//GEN-END:variables
 }

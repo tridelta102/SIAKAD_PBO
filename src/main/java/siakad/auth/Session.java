@@ -1,4 +1,4 @@
-package siakad.db;
+package siakad.auth;
 
 import siakad.model.Users;
 

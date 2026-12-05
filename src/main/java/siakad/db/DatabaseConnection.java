@@ -7,7 +7,7 @@ import java.sql.SQLException;
 public class DatabaseConnection {
 
     private static final String URL
-            = "jdbc:mariadb://localhost:3306/siakad_db";
+            = "jdbc:mysql://localhost:3306/siakad_db";
 
     private static final String USER = "root";
     private static final String PASSWORD = "";

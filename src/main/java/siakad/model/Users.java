@@ -4,13 +4,13 @@ package siakad.model;
 public abstract class Users {
     private int id_user;
     private String username;
-    private String password;
+    private String password_hash;
     private String role;
 
-    protected Users(int id_user, String username, String password, String role) {
+    protected Users(int id_user, String username, String password_hash, String role) {
         this.id_user = id_user;
         this.username = username;
-        this.password = password;
+        this.password_hash = password_hash;
         this.role = role;
     }
 
@@ -23,7 +23,7 @@ public abstract class Users {
     }
 
     public String getPassword() {
-        return password;
+        return password_hash;
     }
 
     public abstract String getRole();

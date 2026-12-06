@@ -16,14 +16,16 @@ public class Tasks {
     private String name;
     private String description;
     private LocalDate deadline;
+    private double weight;
     private int id_schedule;
 
-    public Tasks(int id_task, String code, String name, String description, LocalDate deadline, int id_schedule) {
+    public Tasks(int id_task, String code, String name, String description, LocalDate deadline, double weight, int id_schedule) {
         this.id_task = id_task;
         this.code = code;
         this.name = name;
         this.description = description;
         this.deadline = deadline;
+        this.weight = weight;
         this.id_schedule = id_schedule;
     }
 
@@ -47,6 +49,10 @@ public class Tasks {
         return deadline;
     }
 
+    public double getWeight(){
+        return weight;
+    }
+    
     public int getId_schedule() {
         return id_schedule;
     }

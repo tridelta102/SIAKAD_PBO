@@ -234,6 +234,7 @@ CREATE TABLE Tasks (
   name        VARCHAR(100) NULL,
   description VARCHAR(500) NULL,
   deadline    DATE NULL,
+  weight      DOUBLE UNSIGNED NOT NULL DEFAULT 1,
   id_schedule INT UNSIGNED NOT NULL,
   PRIMARY KEY (id_task),
   UNIQUE KEY Tasks_code_UN (code),
@@ -334,10 +335,11 @@ INSERT INTO Grades (id_grade, end_grade, char_grade, id_enrollment) VALUES
 (1, 90.5, 'A',  1),
 (2, 85.0, 'A-', 2);
 
-INSERT INTO Tasks (id_task, code, name, description, deadline, id_schedule) VALUES
-(1, 'TGS001', 'Tugas 1 PBO', 'Membuat kelas dan objek sederhana', '2026-12-20', 3),
-(2, 'TGS002', 'Tugas 2 PBO', 'Implementasi pewarisan',           '2027-01-10', 3),
-(3, 'TGS003', 'Tugas 1 SIM', 'Analisis sistem informasi',         '2026-12-22', 4);
+-- weight = bobot relatif; nilai akhir = SUM(skor x bobot) / SUM(bobot)
+INSERT INTO Tasks (id_task, code, name, description, deadline, weight, id_schedule) VALUES
+(1, 'TGS001', 'Tugas 1 PBO', 'Membuat kelas dan objek sederhana', '2026-12-20', 1,   3),
+(2, 'TGS002', 'Tugas 2 PBO', 'Implementasi pewarisan',           '2027-01-10', 2,   3),
+(3, 'TGS003', 'Tugas 1 SIM', 'Analisis sistem informasi',         '2026-12-22', 1.5, 4);
 
 -- Beragam status: sudah dikumpulkan dan dinilai, dikumpulkan belum dinilai, belum dikumpulkan
 INSERT INTO Task_Detail (id_taskdetail, id_enrollment, id_task, submitted_at, score) VALUES

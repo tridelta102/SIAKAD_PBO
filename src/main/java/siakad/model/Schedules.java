@@ -8,13 +8,6 @@ package siakad.model;
  *
  * @author ACER
  */
-enum Day{
-    Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday
-}
-
-enum Registration_Status{
-    Open, Closed
-}
 
 public class Schedules {
     private int id_schedule;
@@ -31,6 +24,14 @@ public class Schedules {
     private int id_room;
     private int id_semester;
 
+    public enum Day {
+        Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday
+    }
+
+    public enum Registration_Status {
+        Open, Closed
+    }
+    
     public Schedules(
                 int id_schedule, 
                 String code, 

@@ -1,13 +1,149 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package siakad.dao;
 
-/**
- *
- * @author ACER
- */
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+
+import siakad.db.DatabaseConnection;
+import siakad.model.Schedules;
+
 public class ScheduleDAO {
-    
+
+    private static final String SELECT
+            = "SELECT id_schedule, code, day, start_hour, end_hour, "
+            + "registration_status, quota, id_subject, id_program, "
+            + "id_faculty, id_lecturer, id_room, id_semester "
+            + "FROM Schedules ";
+
+    public int add(Schedules schedules) throws SQLException {
+
+        String sql = "INSERT INTO Schedules "
+                + "(code, day, start_hour, end_hour, "
+                + "registration_status, quota, id_subject, "
+                + "id_program, id_faculty, id_lecturer, "
+                + "id_room, id_semester) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(
+                sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setString(1, schedules.getCode());
+            ps.setString(2, schedules.getDay().name());
+            ps.setInt(3, schedules.getStart_hour());
+            ps.setInt(4, schedules.getEnd_hour());
+            ps.setString(5, schedules.getRegistration_status().name());
+            ps.setInt(6, schedules.getQuota());
+            ps.setInt(7, schedules.getId_subject());
+            ps.setInt(8, schedules.getId_program());
+            ps.setInt(9, schedules.getId_faculty());
+            ps.setInt(10, schedules.getId_lecturer());
+            ps.setInt(11, schedules.getId_room());
+            ps.setInt(12, schedules.getId_semester());
+
+            ps.executeUpdate();
+
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (!keys.next()) {
+                    throw new SQLException("Could not generate id_schedule");
+                }
+
+                return keys.getInt(1);
+            }
+        }
+    }
+
+    public List<Schedules> load() throws SQLException {
+
+        List<Schedules> result = new ArrayList<>();
+
+        String sql = SELECT + "ORDER BY id_schedule";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                result.add(map(rs));
+            }
+        }
+
+        return result;
+    }
+
+    public Schedules findById(int id_schedule) throws SQLException {
+
+        String sql = SELECT + "WHERE id_schedule = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id_schedule);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? map(rs) : null;
+            }
+        }
+    }
+
+    public void update(Schedules schedules) throws SQLException {
+
+        String sql = "UPDATE Schedules SET "
+                + "code = ?, day = ?, start_hour = ?, end_hour = ?, "
+                + "registration_status = ?, quota = ?, "
+                + "id_subject = ?, id_program = ?, id_faculty = ?, "
+                + "id_lecturer = ?, id_room = ?, id_semester = ? "
+                + "WHERE id_schedule = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, schedules.getCode());
+            ps.setString(2, schedules.getDay().name());
+            ps.setInt(3, schedules.getStart_hour());
+            ps.setInt(4, schedules.getEnd_hour());
+            ps.setString(5, schedules.getRegistration_status().name());
+            ps.setInt(6, schedules.getQuota());
+            ps.setInt(7, schedules.getId_subject());
+            ps.setInt(8, schedules.getId_program());
+            ps.setInt(9, schedules.getId_faculty());
+            ps.setInt(10, schedules.getId_lecturer());
+            ps.setInt(11, schedules.getId_room());
+            ps.setInt(12, schedules.getId_semester());
+            ps.setInt(13, schedules.getId_schedule());
+
+            ps.executeUpdate();
+        }
+    }
+
+    public void delete(int id_schedule) throws SQLException {
+
+        String sql = "DELETE FROM Schedules WHERE id_schedule = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id_schedule);
+            ps.executeUpdate();
+        }
+    }
+
+    private Schedules map(ResultSet rs) throws SQLException {
+
+        return new Schedules(
+                rs.getInt("id_schedule"),
+                rs.getString("code"),
+                Schedules.Day.valueOf(rs.getString("day")),
+                rs.getInt("start_hour"),
+                rs.getInt("end_hour"),
+                Schedules.Registration_Status.valueOf(
+                        rs.getString("registration_status")
+                ),
+                rs.getInt("quota"),
+                rs.getInt("id_subject"),
+                rs.getInt("id_program"),
+                rs.getInt("id_faculty"),
+                rs.getInt("id_lecturer"),
+                rs.getInt("id_room"),
+                rs.getInt("id_semester")
+        );
+    }
 }

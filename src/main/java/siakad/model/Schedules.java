@@ -114,5 +114,10 @@ public class Schedules {
         return id_semester;
     }
     
+    @Override
+    public String toString() {
+        return code + "-" + " - " + day + " ("
+                + start_hour + ":00 - " + end_hour + ":00)";
+    }
     
 }

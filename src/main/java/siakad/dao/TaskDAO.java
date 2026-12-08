@@ -16,7 +16,7 @@ import siakad.model.Tasks;
 
 public class TaskDAO {
     private static final String SELECT = "SELECT t.id_task, t.code, t.name, "
-            + "t.description, t.deadline, t.weight, s.id_schedule "
+            + "t.description, t.deadline, t.weight, t.id_schedule "
             + "FROM Tasks t ";
     
     public int add(Tasks tasks) throws SQLException {
@@ -70,7 +70,7 @@ public class TaskDAO {
         }
         
         public Tasks findById(int id_task) throws SQLException {
-            String sql = SELECT + "WHERE l.id_task = ?";
+            String sql = SELECT + "WHERE t.id_task = ?";
             try (Connection conn = DatabaseConnection.getConnection();
                     PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -186,6 +186,27 @@ public class TaskDAO {
                 );
             }
         }
+    }
+    
+    public List<Tasks> findBySchedule(int idSchedule) throws SQLException {
+        List<Tasks> result = new ArrayList<>();
+
+        String sql = SELECT
+                + "WHERE t.id_schedule = ? "
+                + "ORDER BY t.deadline";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, idSchedule);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    result.add(map(rs));
+                }
+            }
+        }
+
+        return result;
     }
         
 }

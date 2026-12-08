@@ -188,8 +188,6 @@ public class StudentView extends javax.swing.JFrame {
                 .addGap(13, 13, 13))
         );
 
-        lblPeriodSC.getAccessibleContext().setAccessibleName("Period: ");
-
         tabStudent.addTab("Student Card", panelStudentCard);
 
         tabelTaskStudent.setModel(new javax.swing.table.DefaultTableModel(
@@ -218,6 +216,7 @@ public class StudentView extends javax.swing.JFrame {
 
         lblTaskName.setText("-");
 
+        textAreaTask.setEditable(false);
         textAreaTask.setColumns(20);
         textAreaTask.setRows(5);
         jScrollPane4.setViewportView(textAreaTask);

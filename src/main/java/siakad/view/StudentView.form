@@ -250,9 +250,6 @@
               <Properties>
                 <Property name="text" type="java.lang.String" value="Period: "/>
               </Properties>
-              <AccessibilityProperties>
-                <Property name="AccessibleContext.accessibleName" type="java.lang.String" value="Period: "/>
-              </AccessibilityProperties>
             </Component>
             <Component class="javax.swing.JLabel" name="lblTotalCredits">
               <Properties>
@@ -440,6 +437,7 @@
               <SubComponents>
                 <Component class="javax.swing.JTextArea" name="textAreaTask">
                   <Properties>
+                    <Property name="editable" type="boolean" value="false"/>
                     <Property name="columns" type="int" value="20"/>
                     <Property name="rows" type="int" value="5"/>
                   </Properties>

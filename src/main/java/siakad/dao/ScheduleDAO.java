@@ -10,6 +10,7 @@ import java.util.List;
 
 import siakad.db.DatabaseConnection;
 import siakad.model.Schedules;
+import siakad.model.viewrows.OpenScheduleRow;
 
 public class ScheduleDAO {
 
@@ -146,4 +147,112 @@ public class ScheduleDAO {
                 rs.getInt("id_semester")
         );
     }
+    
+    
+    public List<OpenScheduleRow> findRowsByLecturer(int idLecturer) 
+            throws SQLException {
+
+        List<OpenScheduleRow> result = new ArrayList<>();
+
+        String sql
+                = "SELECT "
+                + "s.id_schedule, "
+                + "s.code AS schedule_code, "
+                + "sub.code AS subject_code, "
+                + "sub.name AS subject_name, "
+                + "sub.credit, "
+                + "l.name AS lecturer_name, "
+                + "s.day, "
+                + "s.start_hour, "
+                + "s.end_hour, "
+                + "r.code AS room_code, "
+                + "s.quota AS seatsLeft "
+                + "FROM Schedules s "
+                + "JOIN Subjects sub ON s.id_subject = sub.id_subject "
+                + "JOIN Lecturers l ON s.id_lecturer = l.id_lecturer "
+                + "JOIN Room r ON s.id_room = r.id_room "
+                + "WHERE s.id_lecturer = ? "
+                + "ORDER BY s.day, s.start_hour";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, idLecturer);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    result.add(new OpenScheduleRow(
+                            rs.getInt("id_schedule"),
+                            rs.getString("schedule_code"),
+                            rs.getString("subject_code"),
+                            rs.getString("subject_name"),
+                            rs.getInt("credit"),
+                            rs.getString("lecturer_name"),
+                            rs.getString("day"),
+                            rs.getInt("start_hour"),
+                            rs.getInt("end_hour"),
+                            rs.getString("room_code"),
+                            rs.getInt("seatsLeft")
+                    ));
+                }
+            }
+        }
+
+        return result;
+    }
+    
+        public List<OpenScheduleRow> findRowsByLecturerAndSemester(
+            int idLecturer, int idSemester) throws SQLException {
+
+        List<OpenScheduleRow> result = new ArrayList<>();
+
+        String sql
+                = "SELECT "
+                + "s.id_schedule, "
+                + "s.code AS schedule_code, "
+                + "sub.code AS subject_code, "
+                + "sub.name AS subject_name, "
+                + "sub.credit, "
+                + "l.name AS lecturer_name, "
+                + "s.day, "
+                + "s.start_hour, "
+                + "s.end_hour, "
+                + "r.code AS room_code, "
+                + "s.quota AS seatsLeft "
+                + "FROM Schedules s "
+                + "JOIN Subjects sub ON s.id_subject = sub.id_subject "
+                + "JOIN Lecturers l ON s.id_lecturer = l.id_lecturer "
+                + "JOIN Room r ON s.id_room = r.id_room "
+                + "WHERE s.id_lecturer = ? "
+                + "AND s.id_semester = ? "
+                + "ORDER BY s.day, s.start_hour";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+                ps.setInt(1, idLecturer);
+                ps.setInt(2, idSemester);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        result.add(new OpenScheduleRow(
+                                rs.getInt("id_schedule"),
+                                rs.getString("schedule_code"),
+                                rs.getString("subject_code"),
+                                rs.getString("subject_name"),
+                                rs.getInt("credit"),
+                                rs.getString("lecturer_name"),
+                                rs.getString("day"),
+                                rs.getInt("start_hour"),
+                                rs.getInt("end_hour"),
+                                rs.getString("room_code"),
+                                rs.getInt("seatsLeft")
+                        ));
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        
+        
 }

@@ -162,4 +162,15 @@ public class StudentDAO {
                 rs.getString("password_hash")
         );
     }
+    
+    public void updateGPA(int idStudent, String gpa) throws SQLException {
+        String sql = "UPDATE Students SET gpa = ? WHERE id_student = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, gpa);
+            ps.setInt(2, idStudent);
+            ps.executeUpdate();
+        }
+    }
 }

@@ -166,11 +166,15 @@ public class ScheduleDAO {
                 + "s.start_hour, "
                 + "s.end_hour, "
                 + "r.code AS room_code, "
-                + "s.quota AS seatsLeft "
+                + "s.quota AS seatsLeft, "
+                + "s.id_semester, "
+                + "sem.academic_year, "
+                + "sem.academic_term "
                 + "FROM Schedules s "
                 + "JOIN Subjects sub ON s.id_subject = sub.id_subject "
                 + "JOIN Lecturers l ON s.id_lecturer = l.id_lecturer "
                 + "JOIN Room r ON s.id_room = r.id_room "
+                + "JOIN Semesters sem ON s.id_semester = sem.id_semester "
                 + "WHERE s.id_lecturer = ? "
                 + "ORDER BY s.day, s.start_hour";
 
@@ -191,7 +195,10 @@ public class ScheduleDAO {
                             rs.getInt("start_hour"),
                             rs.getInt("end_hour"),
                             rs.getString("room_code"),
-                            rs.getInt("seatsLeft")
+                            rs.getInt("seatsLeft"),
+                            rs.getInt("id_semester"),
+                            rs.getString("academic_year"),
+                            rs.getString("academic_term")
                     ));
                 }
             }
@@ -200,7 +207,7 @@ public class ScheduleDAO {
         return result;
     }
     
-        public List<OpenScheduleRow> findRowsByLecturerAndSemester(
+    public List<OpenScheduleRow> findRowsByLecturerAndSemester(
             int idLecturer, int idSemester) throws SQLException {
 
         List<OpenScheduleRow> result = new ArrayList<>();
@@ -217,11 +224,15 @@ public class ScheduleDAO {
                 + "s.start_hour, "
                 + "s.end_hour, "
                 + "r.code AS room_code, "
-                + "s.quota AS seatsLeft "
+                + "s.quota AS seatsLeft, "
+                + "s.id_semester, "
+                + "sem.academic_year, "
+                + "sem.academic_term "
                 + "FROM Schedules s "
                 + "JOIN Subjects sub ON s.id_subject = sub.id_subject "
                 + "JOIN Lecturers l ON s.id_lecturer = l.id_lecturer "
                 + "JOIN Room r ON s.id_room = r.id_room "
+                + "JOIN Semesters sem ON s.id_semester = sem.id_semester "
                 + "WHERE s.id_lecturer = ? "
                 + "AND s.id_semester = ? "
                 + "ORDER BY s.day, s.start_hour";
@@ -244,7 +255,10 @@ public class ScheduleDAO {
                                 rs.getInt("start_hour"),
                                 rs.getInt("end_hour"),
                                 rs.getString("room_code"),
-                                rs.getInt("seatsLeft")
+                                rs.getInt("seatsLeft"),
+                                rs.getInt("id_semester"),
+                                rs.getString("academic_year"),
+                                rs.getString("academic_term")
                         ));
                     }
                 }
@@ -252,7 +266,64 @@ public class ScheduleDAO {
 
             return result;
         }
+    
+    public List<OpenScheduleRow> findOpenRows() throws SQLException {
 
-        
+        List<OpenScheduleRow> result = new ArrayList<>();
+
+        String sql = "SELECT "
+                + "s.id_schedule, "
+                + "s.code AS schedule_code, "
+                + "sub.code AS subject_code, "
+                + "sub.name AS subject_name, "
+                + "sub.credit, "
+                + "l.name AS lecturer_name, "
+                + "s.day, "
+                + "s.start_hour, "
+                + "s.end_hour, "
+                + "r.code AS room_code, "
+                + "(s.quota - COUNT(e.id_enrollment)) AS seatsLeft, "
+                + "s.id_semester, "
+                + "sem.academic_year, "
+                + "sem.academic_term "
+                + "FROM Schedules s "
+                + "JOIN Subjects sub ON s.id_subject = sub.id_subject "
+                + "JOIN Lecturers l ON s.id_lecturer = l.id_lecturer "
+                + "JOIN Room r ON s.id_room = r.id_room "
+                + "JOIN Semesters sem ON s.id_semester = sem.id_semester "
+                + "LEFT JOIN Enrollments e ON s.id_schedule = e.id_schedule "
+                + "WHERE s.registration_status = 'Open' "
+                + "GROUP BY s.id_schedule, s.code, sub.code, sub.name, "
+                + "sub.credit, l.name, s.day, s.start_hour, "
+                + "s.end_hour, r.code, s.quota, s.id_semester, sem.academic_year, sem.academic_term "
+                + "HAVING COUNT(e.id_enrollment) < s.quota "
+                + "ORDER BY s.day, s.start_hour";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                result.add(new OpenScheduleRow(
+                        rs.getInt("id_schedule"),
+                        rs.getString("schedule_code"),
+                        rs.getString("subject_code"),
+                        rs.getString("subject_name"),
+                        rs.getInt("credit"),
+                        rs.getString("lecturer_name"),
+                        rs.getString("day"),
+                        rs.getInt("start_hour"),
+                        rs.getInt("end_hour"),
+                        rs.getString("room_code"),
+                        rs.getInt("seatsLeft"),
+                        rs.getInt("id_semester"),
+                        rs.getString("academic_year"),
+                        rs.getString("academic_term")
+                ));
+            }
+        }
+
+        return result;
+    }
+    
+    
         
 }

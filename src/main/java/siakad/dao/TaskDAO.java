@@ -138,7 +138,7 @@ public class TaskDAO {
                     rs.getString("name"),
                     rs.getString("description"),
                     rs.getDate("deadline").toLocalDate(),
-                    rs.getInt("weight"),
+                    rs.getDouble("weight"),
                     rs.getInt("id_schedule")
             );
         }
@@ -151,7 +151,7 @@ public class TaskDAO {
                     + "t.description, t.deadline, t.weight, "
                     + "t.id_schedule "
                     + "FROM Tasks t "
-                    + "JOIN TaskDetails td ON td.id_task = t.id_task "
+                    + "JOIN task_detail td ON td.id_task = t.id_task "
                     + "WHERE td.id_enrollment = ? "
                     + "ORDER BY t.deadline";
 
@@ -171,7 +171,7 @@ public class TaskDAO {
     public void submit(int idEnrollment, int idTask)
             throws SQLException {
 
-        String sql = "UPDATE TaskDetails "
+        String sql = "UPDATE task_detail "
                 + "SET submitted_at = CURRENT_TIMESTAMP "
                 + "WHERE id_enrollment = ? AND id_task = ? "
                 + "AND submitted_at IS NULL";
@@ -218,7 +218,7 @@ public class TaskDAO {
             int idSchedule) throws SQLException {
 
         String sql
-                = "INSERT INTO Task_Detail (id_enrollment, id_task) "
+                = "INSERT INTO task_detail (id_enrollment, id_task) "
                 + "SELECT id_enrollment, ? "
                 + "FROM Enrollments "
                 + "WHERE id_schedule = ?";

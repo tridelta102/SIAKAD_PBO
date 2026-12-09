@@ -20,9 +20,11 @@ public class OpenScheduleRow {
             private int end_hour;
             private String room_code;
             private int seatsLeft; // COALESCE(quota, capacity) dikurangi jumlah enrollment
+            private int id_semester;
+            private String academic_year;
+            private String academic_term;
 
-    public OpenScheduleRow(
-            int id_schedule, 
+    public OpenScheduleRow(int id_schedule, 
             String schedule_code, 
             String subject_code, 
             String subject_name, 
@@ -32,7 +34,10 @@ public class OpenScheduleRow {
             int start_hour, 
             int end_hour, 
             String room_code, 
-            int seatsLeft) {
+            int seatsLeft, 
+            int id_semester, 
+            String academic_year, 
+            String academic_term) {
         this.id_schedule = id_schedule;
         this.schedule_code = schedule_code;
         this.subject_code = subject_code;
@@ -44,6 +49,9 @@ public class OpenScheduleRow {
         this.end_hour = end_hour;
         this.room_code = room_code;
         this.seatsLeft = seatsLeft;
+        this.id_semester = id_semester;
+        this.academic_year = academic_year;
+        this.academic_term = academic_term;
     }
 
     public int getId_schedule() {
@@ -88,6 +96,18 @@ public class OpenScheduleRow {
 
     public int getSeatsLeft() {
         return seatsLeft;
+    }
+    
+    public int getId_semester() {
+        return id_semester;
+    }
+
+    public String getAcademic_year() {
+        return academic_year;
+    }
+
+    public String getAcademic_term() {
+        return academic_term;
     }
 
     @Override

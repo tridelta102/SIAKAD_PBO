@@ -4,6 +4,30 @@
  */
 package siakad.view;
 
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.GroupLayout;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.LayoutStyle;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
+import siakad.auth.Session;
+import siakad.model.Lecturers;
+import siakad.model.Students;
+import siakad.model.Users;
+import siakad.model.admin;
+import siakad.viewmodel.AdminViewModel;
+import siakad.viewmodel.AdminViewModel.FacultyOption;
+import siakad.viewmodel.AdminViewModel.ProgramOption;
+
 /**
  *
  * @author ACER
@@ -12,11 +36,42 @@ public class AdminView extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AdminView.class.getName());
 
+    private final AdminViewModel adminViewModel = new AdminViewModel();
+
+    private DefaultTableModel studentTableModel;
+    private DefaultTableModel lecturerTableModel;
+    private DefaultTableModel adminTableModel;
+
+    private List<FacultyOption> facultyOptions = new ArrayList<>();
+    private List<ProgramOption> studentProgramOptions = new ArrayList<>();
+    private List<ProgramOption> lecturerProgramOptions = new ArrayList<>();
+
+    private Students selectedStudent;
+    private Lecturers selectedLecturer;
+    private admin selectedAdmin;
+
+    private boolean updatingCombos = false;
+
+    // Manage Admins tab components (built programmatically to keep AdminView.form intact)
+    private JPanel panelAdmins;
+    private JTable tableAdmin;
+    private JLabel lblTotalAdmins;
+    private JTextField txtIdAdmin;
+    private JTextField txtAdminCode;
+    private JTextField txtAdminName;
+    private JTextField txtAdminPassword;
+    private JButton btnAddAdmin;
+    private JButton btnUpdateAdmin;
+    private JButton btnDeleteAdmin;
+    private JButton btnClearAdmin;
+
     /**
      * Creates new form AdminView
      */
     public AdminView() {
         initComponents();
+        setLocationRelativeTo(null);
+        initUserManagement();
     }
 
     /**
@@ -34,7 +89,47 @@ public class AdminView extends javax.swing.JFrame {
         btnLogout = new javax.swing.JButton();
         tabAdmin = new javax.swing.JTabbedPane();
         panelStudents = new javax.swing.JPanel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        TableRoom1 = new javax.swing.JTable();
+        jLabel7 = new javax.swing.JLabel();
+        lblRoom1 = new javax.swing.JLabel();
+        lblStudentID = new javax.swing.JLabel();
+        txtIdStudent = new javax.swing.JTextField();
+        lblStudentNumber = new javax.swing.JLabel();
+        txtStudentNumber = new javax.swing.JTextField();
+        lblStudentName = new javax.swing.JLabel();
+        txtStudentName = new javax.swing.JTextField();
+        lblStudentPassword = new javax.swing.JLabel();
+        txtStudentPassword = new javax.swing.JTextField();
+        lblComboProgramStudents = new javax.swing.JLabel();
+        ComboProgramStudents = new javax.swing.JComboBox<>();
+        lblFacultyStudent = new javax.swing.JLabel();
+        CombolblFacultyStudent = new javax.swing.JComboBox<>();
+        btnDeleteStudent = new javax.swing.JButton();
+        btnAddStudent = new javax.swing.JButton();
+        btnUpdateStudent = new javax.swing.JButton();
+        btnClearStudent = new javax.swing.JButton();
         panelLecturers = new javax.swing.JPanel();
+        jScrollPane4 = new javax.swing.JScrollPane();
+        TableLecturers = new javax.swing.JTable();
+        jLabel14 = new javax.swing.JLabel();
+        lblTotalLecturers = new javax.swing.JLabel();
+        lblLecturersID = new javax.swing.JLabel();
+        txtIdLecturer = new javax.swing.JTextField();
+        lblLecturerCode = new javax.swing.JLabel();
+        txtLecturerCode = new javax.swing.JTextField();
+        lblLecturerName = new javax.swing.JLabel();
+        txtLecturerName = new javax.swing.JTextField();
+        lblProgram = new javax.swing.JLabel();
+        ComboProgram = new javax.swing.JComboBox<>();
+        lblFaculty = new javax.swing.JLabel();
+        ComboFaculty = new javax.swing.JComboBox<>();
+        btnAddLecturer = new javax.swing.JButton();
+        btnUpdateLecturer = new javax.swing.JButton();
+        btnDeleteLecturer = new javax.swing.JButton();
+        btnClearLecturer = new javax.swing.JButton();
+        lblPassword = new javax.swing.JLabel();
+        txtPasswordLecturer = new javax.swing.JTextField();
         panelSubjects = new javax.swing.JPanel();
         panelSchedules = new javax.swing.JPanel();
         panelRoom = new javax.swing.JPanel();
@@ -69,28 +164,281 @@ public class AdminView extends javax.swing.JFrame {
 
         tabAdmin.setTabPlacement(javax.swing.JTabbedPane.LEFT);
 
+        TableRoom1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane3.setViewportView(TableRoom1);
+
+        jLabel7.setText("Students");
+
+        lblRoom1.setText("Total Students: -");
+
+        lblStudentID.setText("Student ID");
+
+        txtIdStudent.addActionListener(this::txtIdStudentActionPerformed);
+
+        lblStudentNumber.setText("Student Number");
+
+        txtStudentNumber.addActionListener(this::txtStudentNumberActionPerformed);
+
+        lblStudentName.setText("Name");
+
+        txtStudentName.addActionListener(this::txtStudentNameActionPerformed);
+
+        lblStudentPassword.setText("Password");
+
+        txtStudentPassword.addActionListener(this::txtStudentPasswordActionPerformed);
+
+        lblComboProgramStudents.setText("Program");
+
+        ComboProgramStudents.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        lblFacultyStudent.setText("Faculty");
+
+        CombolblFacultyStudent.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        btnDeleteStudent.setText("Delete");
+        btnDeleteStudent.addActionListener(this::btnDeleteStudentActionPerformed);
+
+        btnAddStudent.setText("Add");
+        btnAddStudent.addActionListener(this::btnAddStudentActionPerformed);
+
+        btnUpdateStudent.setText("Update");
+        btnUpdateStudent.addActionListener(this::btnUpdateStudentActionPerformed);
+
+        btnClearStudent.setText("Clear");
+
         javax.swing.GroupLayout panelStudentsLayout = new javax.swing.GroupLayout(panelStudents);
         panelStudents.setLayout(panelStudentsLayout);
         panelStudentsLayout.setHorizontalGroup(
             panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1071, Short.MAX_VALUE)
+            .addGroup(panelStudentsLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelStudentsLayout.createSequentialGroup()
+                        .addComponent(jLabel7)
+                        .addContainerGap())
+                    .addGroup(panelStudentsLayout.createSequentialGroup()
+                        .addGroup(panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 570, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblRoom1))
+                        .addGap(36, 36, 36)
+                        .addGroup(panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addComponent(txtStudentNumber, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtStudentName, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblStudentID, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblStudentNumber, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblFacultyStudent, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblStudentName, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtStudentPassword, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblStudentPassword, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblComboProgramStudents, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtIdStudent, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(panelStudentsLayout.createSequentialGroup()
+                                .addGroup(panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(btnDeleteStudent, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(btnAddStudent, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(18, 18, 18)
+                                .addGroup(panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(btnUpdateStudent, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btnClearStudent, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(ComboProgramStudents, javax.swing.GroupLayout.Alignment.LEADING, 0, 519, Short.MAX_VALUE)
+                            .addComponent(CombolblFacultyStudent, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGap(0, 67, Short.MAX_VALUE))))
         );
         panelStudentsLayout.setVerticalGroup(
             panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 452, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelStudentsLayout.createSequentialGroup()
+                .addComponent(jLabel7)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelStudentsLayout.createSequentialGroup()
+                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 405, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblRoom1))
+                    .addGroup(panelStudentsLayout.createSequentialGroup()
+                        .addComponent(lblStudentID)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtIdStudent, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(lblStudentNumber)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtStudentNumber, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(12, 12, 12)
+                        .addComponent(lblStudentName)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtStudentName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(12, 12, 12)
+                        .addComponent(lblStudentPassword)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtStudentPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(lblComboProgramStudents)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(ComboProgramStudents, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(lblFacultyStudent)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(CombolblFacultyStudent, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(41, 41, 41)
+                        .addGroup(panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnAddStudent, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnUpdateStudent, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(btnClearStudent, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnDeleteStudent, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addContainerGap(40, Short.MAX_VALUE))
         );
 
         tabAdmin.addTab("Students", panelStudents);
+
+        TableLecturers.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane4.setViewportView(TableLecturers);
+
+        jLabel14.setText("Lecturers");
+
+        lblTotalLecturers.setText("Total Lecturers: -");
+
+        lblLecturersID.setText("Lecturer ID");
+
+        txtIdLecturer.addActionListener(this::txtIdLecturerActionPerformed);
+
+        lblLecturerCode.setText("Code");
+
+        txtLecturerCode.addActionListener(this::txtLecturerCodeActionPerformed);
+
+        lblLecturerName.setText("Name");
+
+        txtLecturerName.addActionListener(this::txtLecturerNameActionPerformed);
+
+        lblProgram.setText("Program");
+
+        ComboProgram.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        lblFaculty.setText("Faculty");
+
+        ComboFaculty.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        btnAddLecturer.setText("Add");
+        btnAddLecturer.addActionListener(this::btnAddLecturerActionPerformed);
+
+        btnUpdateLecturer.setText("Update");
+        btnUpdateLecturer.addActionListener(this::btnUpdateLecturerActionPerformed);
+
+        btnDeleteLecturer.setText("Delete");
+        btnDeleteLecturer.addActionListener(this::btnDeleteLecturerActionPerformed);
+
+        btnClearLecturer.setText("Clear");
+
+        lblPassword.setText("Password");
+
+        txtPasswordLecturer.addActionListener(this::txtPasswordLecturerActionPerformed);
 
         javax.swing.GroupLayout panelLecturersLayout = new javax.swing.GroupLayout(panelLecturers);
         panelLecturers.setLayout(panelLecturersLayout);
         panelLecturersLayout.setHorizontalGroup(
             panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1071, Short.MAX_VALUE)
+            .addGroup(panelLecturersLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel14)
+                    .addGroup(panelLecturersLayout.createSequentialGroup()
+                        .addGroup(panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 570, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblTotalLecturers))
+                        .addGroup(panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelLecturersLayout.createSequentialGroup()
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 312, Short.MAX_VALUE)
+                                .addGroup(panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(btnDeleteLecturer, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(btnAddLecturer, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(18, 18, 18)
+                                .addGroup(panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(btnUpdateLecturer, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btnClearLecturer, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addGroup(panelLecturersLayout.createSequentialGroup()
+                                .addGap(36, 36, 36)
+                                .addGroup(panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(ComboFaculty, javax.swing.GroupLayout.Alignment.TRAILING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(ComboProgram, javax.swing.GroupLayout.Alignment.TRAILING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(txtPasswordLecturer, javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(txtLecturerCode)
+                                    .addComponent(txtLecturerName)
+                                    .addComponent(txtIdLecturer, javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addGroup(panelLecturersLayout.createSequentialGroup()
+                                        .addGroup(panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(lblFaculty)
+                                            .addComponent(lblProgram)
+                                            .addComponent(lblPassword)
+                                            .addComponent(lblLecturersID)
+                                            .addComponent(lblLecturerCode)
+                                            .addComponent(lblLecturerName))
+                                        .addGap(0, 0, Short.MAX_VALUE)))))))
+                .addContainerGap())
         );
         panelLecturersLayout.setVerticalGroup(
             panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 452, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelLecturersLayout.createSequentialGroup()
+                .addComponent(jLabel14)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(panelLecturersLayout.createSequentialGroup()
+                        .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 405, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblTotalLecturers)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(panelLecturersLayout.createSequentialGroup()
+                        .addComponent(lblLecturersID)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtIdLecturer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(lblLecturerCode)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtLecturerCode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(lblLecturerName)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtLecturerName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(lblPassword)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtPasswordLecturer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(lblProgram)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(ComboProgram, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(17, 17, 17)
+                        .addComponent(lblFaculty)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(ComboFaculty, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(54, 54, 54)
+                        .addGroup(panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnAddLecturer, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnUpdateLecturer, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(btnClearLecturer, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnDeleteLecturer, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(22, 22, 22))))
         );
 
         tabAdmin.addTab("Lecturers", panelLecturers);
@@ -99,11 +447,11 @@ public class AdminView extends javax.swing.JFrame {
         panelSubjects.setLayout(panelSubjectsLayout);
         panelSubjectsLayout.setHorizontalGroup(
             panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1071, Short.MAX_VALUE)
+            .addGap(0, 1198, Short.MAX_VALUE)
         );
         panelSubjectsLayout.setVerticalGroup(
             panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 452, Short.MAX_VALUE)
+            .addGap(0, 533, Short.MAX_VALUE)
         );
 
         tabAdmin.addTab("Subjects", panelSubjects);
@@ -112,11 +460,11 @@ public class AdminView extends javax.swing.JFrame {
         panelSchedules.setLayout(panelSchedulesLayout);
         panelSchedulesLayout.setHorizontalGroup(
             panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1071, Short.MAX_VALUE)
+            .addGap(0, 1198, Short.MAX_VALUE)
         );
         panelSchedulesLayout.setVerticalGroup(
             panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 452, Short.MAX_VALUE)
+            .addGap(0, 533, Short.MAX_VALUE)
         );
 
         tabAdmin.addTab("Schedules", panelSchedules);
@@ -189,7 +537,7 @@ public class AdminView extends javax.swing.JFrame {
                                             .addComponent(jLabel6))
                                         .addGap(0, 0, Short.MAX_VALUE))
                                     .addGroup(panelRoomLayout.createSequentialGroup()
-                                        .addGap(0, 149, Short.MAX_VALUE)
+                                        .addGap(0, 276, Short.MAX_VALUE)
                                         .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                                             .addComponent(btnDeleteRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)
                                             .addComponent(btnAddRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE))))
@@ -242,11 +590,11 @@ public class AdminView extends javax.swing.JFrame {
         panelProgramsFaculty.setLayout(panelProgramsFacultyLayout);
         panelProgramsFacultyLayout.setHorizontalGroup(
             panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1071, Short.MAX_VALUE)
+            .addGap(0, 1198, Short.MAX_VALUE)
         );
         panelProgramsFacultyLayout.setVerticalGroup(
             panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 452, Short.MAX_VALUE)
+            .addGap(0, 533, Short.MAX_VALUE)
         );
 
         tabAdmin.addTab("Programs & Faculty", panelProgramsFaculty);
@@ -257,24 +605,22 @@ public class AdminView extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(23, 23, 23)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(jLabel1)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGap(1393, 1393, 1393)
                         .addComponent(lblWelcome)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnLogout)
-                        .addGap(24, 24, 24))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                            .addComponent(tabAdmin, javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.LEADING))
-                        .addGap(23, 23, 23))))
+                        .addComponent(btnLogout))
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 1769, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(tabAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 1330, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(25, 25, 25)
+                .addGap(15, 15, 15)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
                     .addComponent(lblWelcome)
@@ -282,15 +628,17 @@ public class AdminView extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(tabAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 452, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(17, Short.MAX_VALUE))
+                .addComponent(tabAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 533, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(106, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
-        // TODO add your handling code here:
+        Session.Logout();
+        new LoginView().setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void txtRoomCodeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtRoomCodeActionPerformed
@@ -312,6 +660,681 @@ public class AdminView extends javax.swing.JFrame {
     private void btnDeleteRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteRoomActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_btnDeleteRoomActionPerformed
+
+    private void txtStudentPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtStudentPasswordActionPerformed
+        // No-op
+    }//GEN-LAST:event_txtStudentPasswordActionPerformed
+
+    private void txtStudentNameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtStudentNameActionPerformed
+        // No-op
+    }//GEN-LAST:event_txtStudentNameActionPerformed
+
+    private void txtIdLecturerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtIdLecturerActionPerformed
+        // No-op
+    }//GEN-LAST:event_txtIdLecturerActionPerformed
+
+    private void txtLecturerCodeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLecturerCodeActionPerformed
+        // No-op
+    }//GEN-LAST:event_txtLecturerCodeActionPerformed
+
+    private void txtLecturerNameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLecturerNameActionPerformed
+        // No-op
+    }//GEN-LAST:event_txtLecturerNameActionPerformed
+
+    private void btnAddStudentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddStudentActionPerformed
+        FacultyOption faculty = getSelectedFaculty(CombolblFacultyStudent);
+        ProgramOption program = getSelectedProgram(ComboProgramStudents, studentProgramOptions);
+        if (faculty == null || program == null) {
+            showWarning("Pilih Faculty dan Program terlebih dahulu.");
+            return;
+        }
+        try {
+            adminViewModel.addStudent(
+                    txtStudentNumber.getText(),
+                    txtStudentName.getText(),
+                    null,
+                    program.getIdProgram(),
+                    faculty.getIdFaculty(),
+                    txtStudentPassword.getText()
+            );
+            loadStudentTable();
+            clearStudentForm();
+            showInfo("Data mahasiswa berhasil ditambahkan.");
+        } catch (IllegalArgumentException ex) {
+            showWarning(ex.getMessage());
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Gagal menambah student", ex);
+            showError("Gagal menambah mahasiswa: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnAddStudentActionPerformed
+
+    private void btnUpdateStudentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateStudentActionPerformed
+        if (selectedStudent == null) {
+            showWarning("Pilih data mahasiswa pada tabel terlebih dahulu.");
+            return;
+        }
+        FacultyOption faculty = getSelectedFaculty(CombolblFacultyStudent);
+        ProgramOption program = getSelectedProgram(ComboProgramStudents, studentProgramOptions);
+        if (faculty == null || program == null) {
+            showWarning("Pilih Faculty dan Program terlebih dahulu.");
+            return;
+        }
+        try {
+            adminViewModel.updateStudent(
+                    selectedStudent.getId_student(),
+                    selectedStudent.getId_user(),
+                    txtStudentNumber.getText(),
+                    txtStudentName.getText(),
+                    selectedStudent.getGpa(),
+                    program.getIdProgram(),
+                    faculty.getIdFaculty(),
+                    txtStudentPassword.getText()
+            );
+            loadStudentTable();
+            clearStudentForm();
+            showInfo("Data mahasiswa berhasil diperbarui.");
+        } catch (IllegalArgumentException ex) {
+            showWarning(ex.getMessage());
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Gagal mengubah student", ex);
+            showError("Gagal memperbarui mahasiswa: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnUpdateStudentActionPerformed
+
+    private void btnDeleteStudentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteStudentActionPerformed
+        if (selectedStudent == null) {
+            showWarning("Pilih data mahasiswa yang ingin dihapus.");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Hapus mahasiswa " + selectedStudent.getName() + " (" + selectedStudent.getNumber() + ")?",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            adminViewModel.deleteStudent(selectedStudent.getId_student());
+            loadStudentTable();
+            clearStudentForm();
+            showInfo("Data mahasiswa berhasil dihapus.");
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Gagal menghapus student", ex);
+            showError("Gagal menghapus mahasiswa: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnDeleteStudentActionPerformed
+
+    private void txtStudentNumberActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtStudentNumberActionPerformed
+        // No-op
+    }//GEN-LAST:event_txtStudentNumberActionPerformed
+
+    private void btnAddLecturerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddLecturerActionPerformed
+        FacultyOption faculty = getSelectedFaculty(ComboFaculty);
+        ProgramOption program = getSelectedProgram(ComboProgram, lecturerProgramOptions);
+        if (faculty == null || program == null) {
+            showWarning("Pilih Faculty dan Program terlebih dahulu.");
+            return;
+        }
+        try {
+            adminViewModel.addLecturer(
+                    txtLecturerCode.getText(),
+                    txtLecturerName.getText(),
+                    program.getIdProgram(),
+                    faculty.getIdFaculty(),
+                    txtPasswordLecturer.getText()
+            );
+            loadLecturerTable();
+            clearLecturerForm();
+            showInfo("Data dosen berhasil ditambahkan.");
+        } catch (IllegalArgumentException ex) {
+            showWarning(ex.getMessage());
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Gagal menambah lecturer", ex);
+            showError("Gagal menambah dosen: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnAddLecturerActionPerformed
+
+    private void btnUpdateLecturerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateLecturerActionPerformed
+        if (selectedLecturer == null) {
+            showWarning("Pilih data dosen pada tabel terlebih dahulu.");
+            return;
+        }
+        FacultyOption faculty = getSelectedFaculty(ComboFaculty);
+        ProgramOption program = getSelectedProgram(ComboProgram, lecturerProgramOptions);
+        if (faculty == null || program == null) {
+            showWarning("Pilih Faculty dan Program terlebih dahulu.");
+            return;
+        }
+        try {
+            adminViewModel.updateLecturer(
+                    selectedLecturer.getId_lecturer(),
+                    selectedLecturer.getId_user(),
+                    txtLecturerCode.getText(),
+                    txtLecturerName.getText(),
+                    program.getIdProgram(),
+                    faculty.getIdFaculty(),
+                    txtPasswordLecturer.getText()
+            );
+            loadLecturerTable();
+            clearLecturerForm();
+            showInfo("Data dosen berhasil diperbarui.");
+        } catch (IllegalArgumentException ex) {
+            showWarning(ex.getMessage());
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Gagal mengubah lecturer", ex);
+            showError("Gagal memperbarui dosen: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnUpdateLecturerActionPerformed
+
+    private void btnDeleteLecturerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteLecturerActionPerformed
+        if (selectedLecturer == null) {
+            showWarning("Pilih data dosen yang ingin dihapus.");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Hapus dosen " + selectedLecturer.getName() + " (" + selectedLecturer.getCode() + ")?",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            adminViewModel.deleteLecturer(selectedLecturer.getId_lecturer());
+            loadLecturerTable();
+            clearLecturerForm();
+            showInfo("Data dosen berhasil dihapus.");
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Gagal menghapus lecturer", ex);
+            showError("Gagal menghapus dosen: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnDeleteLecturerActionPerformed
+
+    private void txtPasswordLecturerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPasswordLecturerActionPerformed
+        // No-op
+    }//GEN-LAST:event_txtPasswordLecturerActionPerformed
+
+    private void txtIdStudentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtIdStudentActionPerformed
+        // No-op
+    }//GEN-LAST:event_txtIdStudentActionPerformed
+
+    private void initUserManagement() {
+        Users currentUser = Session.getCurrentUsers();
+        if (currentUser != null && currentUser.getName() != null) {
+            lblWelcome.setText("Welcome, " + currentUser.getName());
+        }
+
+        txtIdStudent.setEditable(false);
+        txtIdLecturer.setEditable(false);
+        txtStudentPassword.setToolTipText("Wajib diisi saat Add; isi saat Update jika ingin mengubah password");
+        txtPasswordLecturer.setToolTipText("Wajib diisi saat Add; isi saat Update jika ingin mengubah password");
+
+        initStudentTable();
+        initLecturerTable();
+        buildManageAdminsTab();
+
+        btnClearStudent.addActionListener(e -> clearStudentForm());
+        btnClearLecturer.addActionListener(e -> clearLecturerForm());
+
+        CombolblFacultyStudent.addActionListener(e -> {
+            if (!updatingCombos) {
+                refreshProgramCombo(CombolblFacultyStudent, ComboProgramStudents, true);
+            }
+        });
+        ComboFaculty.addActionListener(e -> {
+            if (!updatingCombos) {
+                refreshProgramCombo(ComboFaculty, ComboProgram, false);
+            }
+        });
+
+        loadAllUserData();
+    }
+
+    private void initStudentTable() {
+        studentTableModel = new DefaultTableModel(
+                new String[]{"ID", "NIM", "Name", "GPA", "Program", "Faculty"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        TableRoom1.setModel(studentTableModel);
+        TableRoom1.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        TableRoom1.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int row = TableRoom1.getSelectedRow();
+                if (row >= 0 && row < adminViewModel.getStudents().size()) {
+                    populateStudentForm(adminViewModel.getStudents().get(row));
+                }
+            }
+        });
+    }
+
+    private void initLecturerTable() {
+        lecturerTableModel = new DefaultTableModel(
+                new String[]{"ID", "Code", "Name", "Program", "Faculty"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        TableLecturers.setModel(lecturerTableModel);
+        TableLecturers.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        TableLecturers.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int row = TableLecturers.getSelectedRow();
+                if (row >= 0 && row < adminViewModel.getLecturers().size()) {
+                    populateLecturerForm(adminViewModel.getLecturers().get(row));
+                }
+            }
+        });
+    }
+
+    private void buildManageAdminsTab() {
+        panelAdmins = new JPanel();
+        JLabel lblTitle = new JLabel("Manage Admins");
+        tableAdmin = new JTable();
+        JScrollPane scrollAdmin = new JScrollPane(tableAdmin);
+        lblTotalAdmins = new JLabel("Total Admins: -");
+
+        JLabel lblAdminId = new JLabel("Admin ID");
+        txtIdAdmin = new JTextField();
+        txtIdAdmin.setEditable(false);
+
+        JLabel lblAdminCode = new JLabel("Admin Code");
+        txtAdminCode = new JTextField();
+
+        JLabel lblAdminName = new JLabel("Name");
+        txtAdminName = new JTextField();
+
+        JLabel lblAdminPassword = new JLabel("Password");
+        txtAdminPassword = new JTextField();
+        txtAdminPassword.setToolTipText("Wajib diisi saat Add; isi saat Update jika ingin mengubah password");
+
+        btnAddAdmin = new JButton("Add");
+        btnUpdateAdmin = new JButton("Update");
+        btnDeleteAdmin = new JButton("Delete");
+        btnClearAdmin = new JButton("Clear");
+
+        btnAddAdmin.addActionListener(e -> handleAddAdmin());
+        btnUpdateAdmin.addActionListener(e -> handleUpdateAdmin());
+        btnDeleteAdmin.addActionListener(e -> handleDeleteAdmin());
+        btnClearAdmin.addActionListener(e -> clearAdminForm());
+
+        adminTableModel = new DefaultTableModel(
+                new String[]{"ID", "Code", "Name"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tableAdmin.setModel(adminTableModel);
+        tableAdmin.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tableAdmin.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int row = tableAdmin.getSelectedRow();
+                if (row >= 0 && row < adminViewModel.getAdmins().size()) {
+                    populateAdminForm(adminViewModel.getAdmins().get(row));
+                }
+            }
+        });
+
+        GroupLayout layout = new GroupLayout(panelAdmins);
+        panelAdmins.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                            .addComponent(scrollAdmin, GroupLayout.PREFERRED_SIZE, 570, GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblTotalAdmins))
+                        .addGap(36, 36, 36)
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                            .addComponent(txtIdAdmin)
+                            .addComponent(txtAdminCode)
+                            .addComponent(txtAdminName)
+                            .addComponent(txtAdminPassword)
+                            .addGroup(GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING)
+                                    .addGroup(GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                                            .addComponent(lblAdminId)
+                                            .addComponent(lblAdminCode)
+                                            .addComponent(lblAdminName)
+                                            .addComponent(lblAdminPassword))
+                                        .addGap(0, 0, Short.MAX_VALUE))
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addGap(0, 276, Short.MAX_VALUE)
+                                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING)
+                                            .addComponent(btnDeleteAdmin, GroupLayout.PREFERRED_SIZE, 143, GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(btnAddAdmin, GroupLayout.PREFERRED_SIZE, 143, GroupLayout.PREFERRED_SIZE))))
+                                .addGap(18, 18, 18)
+                                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(btnUpdateAdmin, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btnClearAdmin, GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE))))))
+                .addContainerGap())
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGroup(GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addComponent(lblTitle)
+                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(lblAdminId)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtIdAdmin, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(lblAdminCode)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtAdminCode, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(lblAdminName)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtAdminName, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(lblAdminPassword)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtAdminPassword, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addGap(83, 83, 83)
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnAddAdmin, GroupLayout.PREFERRED_SIZE, 35, GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnUpdateAdmin, GroupLayout.PREFERRED_SIZE, 35, GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING, false)
+                            .addComponent(btnClearAdmin, GroupLayout.DEFAULT_SIZE, 35, Short.MAX_VALUE)
+                            .addComponent(btnDeleteAdmin, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(scrollAdmin, GroupLayout.PREFERRED_SIZE, 405, GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblTotalAdmins)))
+                .addContainerGap(GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        tabAdmin.addTab("Manage Admins", panelAdmins);
+    }
+
+    private void loadAllUserData() {
+        try {
+            facultyOptions = adminViewModel.loadFaculties();
+            adminViewModel.loadPrograms();
+            populateFacultyCombos();
+            loadStudentTable();
+            loadLecturerTable();
+            loadAdminTable();
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Gagal memuat data awal AdminView", ex);
+            showError("Gagal memuat data dari database: " + ex.getMessage());
+        }
+    }
+
+    private void populateFacultyCombos() {
+        updatingCombos = true;
+        try {
+            CombolblFacultyStudent.removeAllItems();
+            ComboFaculty.removeAllItems();
+            for (FacultyOption f : facultyOptions) {
+                CombolblFacultyStudent.addItem(f.toString());
+                ComboFaculty.addItem(f.toString());
+            }
+            refreshProgramCombo(CombolblFacultyStudent, ComboProgramStudents, true);
+            refreshProgramCombo(ComboFaculty, ComboProgram, false);
+        } finally {
+            updatingCombos = false;
+        }
+    }
+
+    private void refreshProgramCombo(JComboBox<String> facultyCombo, JComboBox<String> programCombo, boolean isStudent) {
+        FacultyOption faculty = getSelectedFaculty(facultyCombo);
+        List<ProgramOption> filtered = (faculty == null)
+                ? new ArrayList<>()
+                : adminViewModel.getProgramsByFaculty(faculty.getIdFaculty());
+
+        if (isStudent) {
+            studentProgramOptions = filtered;
+        } else {
+            lecturerProgramOptions = filtered;
+        }
+
+        programCombo.removeAllItems();
+        for (ProgramOption p : filtered) {
+            programCombo.addItem(p.toString());
+        }
+    }
+
+    private FacultyOption getSelectedFaculty(JComboBox<String> facultyCombo) {
+        int idx = facultyCombo.getSelectedIndex();
+        if (idx < 0 || idx >= facultyOptions.size()) {
+            return null;
+        }
+        return facultyOptions.get(idx);
+    }
+
+    private ProgramOption getSelectedProgram(JComboBox<String> programCombo, List<ProgramOption> options) {
+        int idx = programCombo.getSelectedIndex();
+        if (idx < 0 || idx >= options.size()) {
+            return null;
+        }
+        return options.get(idx);
+    }
+
+    private void selectFacultyAndProgram(JComboBox<String> facultyCombo, JComboBox<String> programCombo,
+            int idFaculty, int idProgram, boolean isStudent) {
+        updatingCombos = true;
+        try {
+            for (int i = 0; i < facultyOptions.size(); i++) {
+                if (facultyOptions.get(i).getIdFaculty() == idFaculty) {
+                    facultyCombo.setSelectedIndex(i);
+                    break;
+                }
+            }
+            refreshProgramCombo(facultyCombo, programCombo, isStudent);
+            List<ProgramOption> options = isStudent ? studentProgramOptions : lecturerProgramOptions;
+            for (int i = 0; i < options.size(); i++) {
+                if (options.get(i).getIdProgram() == idProgram) {
+                    programCombo.setSelectedIndex(i);
+                    break;
+                }
+            }
+        } finally {
+            updatingCombos = false;
+        }
+    }
+
+    private void loadStudentTable() throws SQLException {
+        List<Students> list = adminViewModel.loadStudents();
+        studentTableModel.setRowCount(0);
+        for (Students s : list) {
+            studentTableModel.addRow(new Object[]{
+                s.getId_student(),
+                s.getNumber(),
+                s.getName(),
+                s.getGpa() == null ? "-" : s.getGpa(),
+                adminViewModel.getProgramLabel(s.getId_program()),
+                adminViewModel.getFacultyLabel(s.getId_faculty())
+            });
+        }
+        lblRoom1.setText("Total Students: " + list.size());
+    }
+
+    private void populateStudentForm(Students s) {
+        selectedStudent = s;
+        txtIdStudent.setText(String.valueOf(s.getId_student()));
+        txtStudentNumber.setText(s.getNumber());
+        txtStudentName.setText(s.getName());
+        txtStudentPassword.setText("");
+        selectFacultyAndProgram(CombolblFacultyStudent, ComboProgramStudents,
+                s.getId_faculty(), s.getId_program(), true);
+    }
+
+    private void clearStudentForm() {
+        selectedStudent = null;
+        TableRoom1.clearSelection();
+        txtIdStudent.setText("");
+        txtStudentNumber.setText("");
+        txtStudentName.setText("");
+        txtStudentPassword.setText("");
+        if (CombolblFacultyStudent.getItemCount() > 0) {
+            CombolblFacultyStudent.setSelectedIndex(0);
+        }
+    }
+
+    private void loadLecturerTable() throws SQLException {
+        List<Lecturers> list = adminViewModel.loadLecturers();
+        lecturerTableModel.setRowCount(0);
+        for (Lecturers l : list) {
+            lecturerTableModel.addRow(new Object[]{
+                l.getId_lecturer(),
+                l.getCode(),
+                l.getName(),
+                adminViewModel.getProgramLabel(l.getId_program()),
+                adminViewModel.getFacultyLabel(l.getId_faculty())
+            });
+        }
+        lblTotalLecturers.setText("Total Lecturers: " + list.size());
+    }
+
+    private void populateLecturerForm(Lecturers l) {
+        selectedLecturer = l;
+        txtIdLecturer.setText(String.valueOf(l.getId_lecturer()));
+        txtLecturerCode.setText(l.getCode());
+        txtLecturerName.setText(l.getName());
+        txtPasswordLecturer.setText("");
+        selectFacultyAndProgram(ComboFaculty, ComboProgram,
+                l.getId_faculty(), l.getId_program(), false);
+    }
+
+    private void clearLecturerForm() {
+        selectedLecturer = null;
+        TableLecturers.clearSelection();
+        txtIdLecturer.setText("");
+        txtLecturerCode.setText("");
+        txtLecturerName.setText("");
+        txtPasswordLecturer.setText("");
+        if (ComboFaculty.getItemCount() > 0) {
+            ComboFaculty.setSelectedIndex(0);
+        }
+    }
+
+    private void loadAdminTable() throws SQLException {
+        List<admin> list = adminViewModel.loadAdmins();
+        adminTableModel.setRowCount(0);
+        for (admin a : list) {
+            adminTableModel.addRow(new Object[]{
+                a.getId_admin(),
+                a.getCode(),
+                a.getName()
+            });
+        }
+        lblTotalAdmins.setText("Total Admins: " + list.size());
+    }
+
+    private void populateAdminForm(admin a) {
+        selectedAdmin = a;
+        txtIdAdmin.setText(String.valueOf(a.getId_admin()));
+        txtAdminCode.setText(a.getCode());
+        txtAdminName.setText(a.getName());
+        txtAdminPassword.setText("");
+    }
+
+    private void clearAdminForm() {
+        selectedAdmin = null;
+        tableAdmin.clearSelection();
+        txtIdAdmin.setText("");
+        txtAdminCode.setText("");
+        txtAdminName.setText("");
+        txtAdminPassword.setText("");
+    }
+
+    private void handleAddAdmin() {
+        try {
+            adminViewModel.addAdmin(
+                    txtAdminCode.getText(),
+                    txtAdminName.getText(),
+                    txtAdminPassword.getText()
+            );
+            loadAdminTable();
+            clearAdminForm();
+            showInfo("Data admin berhasil ditambahkan.");
+        } catch (IllegalArgumentException ex) {
+            showWarning(ex.getMessage());
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Gagal menambah admin", ex);
+            showError("Gagal menambah admin: " + ex.getMessage());
+        }
+    }
+
+    private void handleUpdateAdmin() {
+        if (selectedAdmin == null) {
+            showWarning("Pilih data admin pada tabel terlebih dahulu.");
+            return;
+        }
+        try {
+            adminViewModel.updateAdmin(
+                    selectedAdmin.getId_admin(),
+                    selectedAdmin.getId_user(),
+                    txtAdminCode.getText(),
+                    txtAdminName.getText(),
+                    txtAdminPassword.getText()
+            );
+            loadAdminTable();
+            clearAdminForm();
+            showInfo("Data admin berhasil diperbarui.");
+        } catch (IllegalArgumentException ex) {
+            showWarning(ex.getMessage());
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Gagal mengubah admin", ex);
+            showError("Gagal memperbarui admin: " + ex.getMessage());
+        }
+    }
+
+    private void handleDeleteAdmin() {
+        if (selectedAdmin == null) {
+            showWarning("Pilih data admin yang ingin dihapus.");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Hapus admin " + selectedAdmin.getName() + " (" + selectedAdmin.getCode() + ")?",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            adminViewModel.deleteAdmin(selectedAdmin.getId_admin());
+            loadAdminTable();
+            clearAdminForm();
+            showInfo("Data admin berhasil dihapus.");
+        } catch (IllegalArgumentException ex) {
+            showWarning(ex.getMessage());
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Gagal menghapus admin", ex);
+            showError("Gagal menghapus admin: " + ex.getMessage());
+        }
+    }
+
+    private void showInfo(String message) {
+        JOptionPane.showMessageDialog(this, message, "Informasi", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void showWarning(String message) {
+        JOptionPane.showMessageDialog(this, message, "Peringatan", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
+    }
 
     /**
      * @param args the command line arguments
@@ -339,21 +1362,53 @@ public class AdminView extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JComboBox<String> ComboFaculty;
+    private javax.swing.JComboBox<String> ComboProgram;
+    private javax.swing.JComboBox<String> ComboProgramStudents;
+    private javax.swing.JComboBox<String> CombolblFacultyStudent;
+    private javax.swing.JTable TableLecturers;
     private javax.swing.JTable TableRoom;
+    private javax.swing.JTable TableRoom1;
+    private javax.swing.JButton btnAddLecturer;
     private javax.swing.JButton btnAddRoom;
+    private javax.swing.JButton btnAddStudent;
+    private javax.swing.JButton btnClearLecturer;
     private javax.swing.JButton btnClearRoom;
+    private javax.swing.JButton btnClearStudent;
+    private javax.swing.JButton btnDeleteLecturer;
     private javax.swing.JButton btnDeleteRoom;
+    private javax.swing.JButton btnDeleteStudent;
     private javax.swing.JButton btnLogout;
+    private javax.swing.JButton btnUpdateLecturer;
     private javax.swing.JButton btnUpdateRoom;
+    private javax.swing.JButton btnUpdateStudent;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JSeparator jSeparator1;
+    private javax.swing.JLabel lblComboProgramStudents;
+    private javax.swing.JLabel lblFaculty;
+    private javax.swing.JLabel lblFacultyStudent;
+    private javax.swing.JLabel lblLecturerCode;
+    private javax.swing.JLabel lblLecturerName;
+    private javax.swing.JLabel lblLecturersID;
+    private javax.swing.JLabel lblPassword;
+    private javax.swing.JLabel lblProgram;
     private javax.swing.JLabel lblRoom;
+    private javax.swing.JLabel lblRoom1;
+    private javax.swing.JLabel lblStudentID;
+    private javax.swing.JLabel lblStudentName;
+    private javax.swing.JLabel lblStudentNumber;
+    private javax.swing.JLabel lblStudentPassword;
+    private javax.swing.JLabel lblTotalLecturers;
     private javax.swing.JLabel lblWelcome;
     private javax.swing.JPanel panelLecturers;
     private javax.swing.JPanel panelProgramsFaculty;
@@ -362,9 +1417,17 @@ public class AdminView extends javax.swing.JFrame {
     private javax.swing.JPanel panelStudents;
     private javax.swing.JPanel panelSubjects;
     private javax.swing.JTabbedPane tabAdmin;
+    private javax.swing.JTextField txtIdLecturer;
     private javax.swing.JTextField txtIdRoom;
+    private javax.swing.JTextField txtIdStudent;
+    private javax.swing.JTextField txtLecturerCode;
+    private javax.swing.JTextField txtLecturerName;
+    private javax.swing.JTextField txtPasswordLecturer;
     private javax.swing.JTextField txtRoomCapacity;
     private javax.swing.JTextField txtRoomCode;
     private javax.swing.JTextField txtRoomLocation;
+    private javax.swing.JTextField txtStudentName;
+    private javax.swing.JTextField txtStudentNumber;
+    private javax.swing.JTextField txtStudentPassword;
     // End of variables declaration//GEN-END:variables
 }

@@ -8,18 +8,20 @@ package siakad.view;
  *
  * @author ACER
  */
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
 import siakad.auth.Session;
+import siakad.model.Users;
 import siakad.viewmodel.LoginViewModel;
 
 public class LoginView extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginView.class.getName());
+    private final LoginViewModel loginViewModel = new LoginViewModel();
 
-    /**
-     * Creates new form Login
-     */
     public LoginView() {
         initComponents();
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -109,15 +111,71 @@ public class LoginView extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtUsernameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtUsernameActionPerformed
-        // TODO add your handling code here:
+        txtPassword.requestFocusInWindow();
     }//GEN-LAST:event_txtUsernameActionPerformed
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
-        // TODO add your handling code here:
+        String username = txtUsername.getText().trim();
+        String password = new String(txtPassword.getPassword());
+
+        if (username.isEmpty() || password.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Username dan password tidak boleh kosong.",
+                    "Login Gagal",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        try {
+            Users user = loginViewModel.login(username, password);
+            if (user == null) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Username atau password salah.",
+                        "Login Gagal",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                txtPassword.setText("");
+                txtPassword.requestFocusInWindow();
+                return;
+            }
+
+            String role = user.getRole();
+            if ("admin".equalsIgnoreCase(role)) {
+                new AdminView().setVisible(true);
+            } else if ("lecturer".equalsIgnoreCase(role)) {
+                new LecturerView().setVisible(true);
+            } else if ("student".equalsIgnoreCase(role)) {
+                new StudentView().setVisible(true);
+            } else {
+                Session.Logout();
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Role pengguna tidak dikenali: " + role,
+                        "Login Gagal",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            this.dispose();
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Database error saat login", ex);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Terjadi kesalahan koneksi database: " + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }//GEN-LAST:event_btnLoginActionPerformed
 
     private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
-        // TODO add your handling code here:
+        txtUsername.setText("");
+        txtPassword.setText("");
+        txtUsername.requestFocusInWindow();
     }//GEN-LAST:event_btnResetActionPerformed
 
     /**

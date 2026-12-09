@@ -23,7 +23,7 @@ public class SemesterDAO {
         }
     }
 
-    public List<Semesters> load() {
+    public List<Semesters> load() throws SQLException {
         List<Semesters> list = new ArrayList<>();
         String sql = "SELECT * FROM Semesters";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -52,7 +52,7 @@ public class SemesterDAO {
             ps.setDate(2, semester.getStartDate());
             ps.setDate(3, semester.getEndDate());
             ps.setString(4, semester.getAcademicTerm());
-            ps.setInt(5, semester.getIdSemester());
+            ps.setInt(5, semester.getId_semester());
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -71,4 +71,5 @@ public class SemesterDAO {
             return false;
         }
     }
+    
 }

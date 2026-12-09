@@ -5,19 +5,23 @@
 package siakad.view;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.ArrayList;
+import javax.swing.JComboBox;
 
 import javax.swing.JOptionPane;
+import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
+import siakad.dao.GradeDAO;
 import siakad.dao.SemesterDAO;
 import siakad.dao.TaskDAO;
 import siakad.model.Lecturers;
-import siakad.model.Schedules;
 import siakad.model.Semesters;
 import siakad.model.Tasks;
 
 import siakad.model.viewrows.OpenScheduleRow;
+import siakad.model.viewrows.StudentTaskRow;
 import siakad.viewmodel.LecturerViewModel;
 
 /**
@@ -27,17 +31,27 @@ import siakad.viewmodel.LecturerViewModel;
 public class LecturerView extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LecturerView.class.getName());
-    private LecturerViewModel lecturerViewModel;
+    private final LecturerViewModel lecturerViewModel;
+    
     private DefaultTableModel scheduleTableModel;
     private DefaultTableModel TaskTableModel;
-    private SemesterDAO semesterDAO = new SemesterDAO();
-    private TaskDAO taskdao = new TaskDAO();
+    private DefaultTableModel StudentGradeTableModel;
+    private DefaultTableModel ClassGradeTableModel;
+    
+    private final SemesterDAO semesterDAO = new SemesterDAO();
+    private final TaskDAO taskdao = new TaskDAO();
+    private final GradeDAO gradeDAO = new GradeDAO();
+    
     private List<Semesters> semesterList = new ArrayList<>();
-    private List<OpenScheduleRow> scheduleList = new ArrayList<>();
+    private List<OpenScheduleRow> taskScheduleList = new ArrayList<>();
+    private List<OpenScheduleRow> gradeScheduleList = new ArrayList<>();
     
     private boolean scheduleLoaded = false;
     private boolean taskLoaded = false;
     private boolean gradeLoaded = false;
+    
+    private int selectedTaskId = -1;
+    private int selectedTaskDetailId = -1;
     
     /**
      * Creates new form LecturerView
@@ -53,17 +67,28 @@ public class LecturerView extends javax.swing.JFrame {
                 )
         );
 
+        // Initialize tables
         initScheduleTable();
-        initTaskTable();
+        initTaskTable(tableTask);
+        initClassGradeTable();
+        initStudentGradeTable();
 
+        // Load semester
         loadSemesterComboBox();
 
+        // Initialize listeners
         initPeriodListener();
-        initTaskTableListener();
-        initScheduleListener();
+        initTaskTableListener(tableTask);
+        initGradeTaskTableListener();
+        initStudentGradeTableListener();
 
+        initScheduleListener(comboClassTask, tableTask);
+        initGradeScheduleListener();
+
+        // Tab listener
         initTabListener();
 
+        // Initial panel
         loadSchedulePanel();
         scheduleLoaded = true;
     }
@@ -72,13 +97,15 @@ public class LecturerView extends javax.swing.JFrame {
         try {
             lecturerViewModel.loadAllSchedules();
 
-            loadScheduleComboBox();
+            taskScheduleList = new ArrayList<>(
+                    lecturerViewModel.getSchedules()
+            );
+
+            loadScheduleComboBox(comboClassTask, taskScheduleList);
 
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Failed to load Schedule: " + ex.getMessage()
-            );
+            JOptionPane.showMessageDialog(this,
+                    "Failed to load Schedule: " + ex.getMessage());
         }
     }
 
@@ -101,13 +128,61 @@ public class LecturerView extends javax.swing.JFrame {
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Gagal memuat jadwal: " + ex.getMessage()
+                    "Unable to load schedules: " + ex.getMessage()
             );
         }
     }
 
     private void loadGradePanel() {
-        // Load data nilai
+        try {
+            StudentGradeTableModel.setRowCount(0);
+            ClassGradeTableModel.setRowCount(0);
+
+            selectedTaskId = -1;
+            selectedTaskDetailId = -1;
+            txtScore.setText("");
+
+            lecturerViewModel.loadAllSchedules();
+
+            gradeScheduleList = new ArrayList<>(
+                    lecturerViewModel.getSchedules()
+            );
+
+            loadScheduleComboBox(comboClassGrade, gradeScheduleList);
+
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to load grading panel: " + ex.getMessage());
+        }
+    }
+    
+    private void initGradeScheduleListener() {
+        comboClassGrade.addActionListener(e -> {
+            int selectedIndex = comboClassGrade.getSelectedIndex();
+
+            if (selectedIndex >= 0
+                    && selectedIndex < gradeScheduleList.size()) {
+
+                OpenScheduleRow selectedSchedule
+                        = gradeScheduleList.get(selectedIndex);
+
+                try {
+                    lecturerViewModel.loadTasksBySchedule(
+                            selectedSchedule.getId_schedule()
+                    );
+
+                    displayGradeTasks();
+
+                    StudentGradeTableModel.setRowCount(0);
+                    selectedTaskId = -1;
+                    selectedTaskDetailId = -1;
+
+                } catch (SQLException ex) {
+                    JOptionPane.showMessageDialog(this,
+                            "Failed to load tasks: " + ex.getMessage());
+                }
+            }
+        });
     }
     
     private void initTabListener() {
@@ -167,69 +242,127 @@ public class LecturerView extends javax.swing.JFrame {
         });
     }
     
-        private void initTaskTable() {
+        private void initTaskTable(JTable table) {
         TaskTableModel = new DefaultTableModel();
         TaskTableModel.addColumn("Task ID");
         TaskTableModel.addColumn("Task Code");
         TaskTableModel.addColumn("Task Name");
-        tableTask.setModel(TaskTableModel);
+        table.setModel(TaskTableModel);
     }
     
-    private void initTaskTableListener() {
-        tableTask.getSelectionModel().addListSelectionListener(e -> {
+    private void initTaskTableListener(JTable table) {
+        table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
 
-                int selectedRow = tableTask.getSelectedRow();
+                int selectedRow = table.getSelectedRow();
 
                 if (selectedRow >= 0) {
-                    int idTask = (int) TaskTableModel.getValueAt(
+                    selectedTaskId = (int) TaskTableModel.getValueAt(
                             selectedRow, 0
                     );
 
                     Tasks selectedTask = null;
 
                     for (Tasks task : lecturerViewModel.getTasks()) {
-                        if (task.getId_task() == idTask) {
+                        if (task.getId_task() == selectedTaskId) {
                             selectedTask = task;
                             break;
                         }
                     }
 
                     if (selectedTask != null) {
-                        txtTaskCode.setText(
-                                selectedTask.getCode()
-                        );
-                        
-                        txtTaskName.setText(
-                                selectedTask.getName()
-                        );
-                        
-                        txtTaskDescription.setText(
-                                selectedTask.getDescription()
-                        );
+                        txtTaskCode.setText(selectedTask.getCode());
+                        txtTaskName.setText(selectedTask.getName());
+                        txtTaskDescription.setText(selectedTask.getDescription());
 
                         txtDeadline.setText(
-                                selectedTask.getDeadline().toString()
+                                selectedTask.getDeadline() != null
+                                ? selectedTask.getDeadline().toString()
+                                : ""
                         );
 
                         txtWeight.setText(
                                 String.valueOf(selectedTask.getWeight())
                         );
                     }
+                    
+                    loadStudentTasks(selectedTaskId, tableStudentGrade);
                 }
             }
         });
-    }    
+    }
+    
+    private void initStudentGradeTableListener() {
+        tableStudentGrade.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int selectedRow = tableStudentGrade.getSelectedRow();
+
+                if (selectedRow >= 0) {
+                    int modelRow = tableStudentGrade.convertRowIndexToModel(selectedRow);
+
+                    StudentTaskRow selectedStudent
+                            = lecturerViewModel.getStudentTaskRows().get(modelRow);
+
+                    selectedTaskDetailId = selectedStudent.getId_task_detail();
+
+                    txtScore.setText(
+                            selectedStudent.getScore() == null
+                            ? ""
+                            : selectedStudent.getScore().toString()
+                    );
+                } else {
+                    selectedTaskDetailId = -1;
+                    txtScore.setText("");
+                }
+            }
+        });
+    }
+    
+    private void initGradeTaskTableListener() {
+    tableClassGrade.getSelectionModel()
+            .addListSelectionListener(e -> {
+
+        if (!e.getValueIsAdjusting()) {
+            int selectedRow = tableClassGrade.getSelectedRow();
+
+            if (selectedRow >= 0) {
+                int modelRow =
+                        tableClassGrade.convertRowIndexToModel(selectedRow);
+
+                selectedTaskId = (int) ClassGradeTableModel.getValueAt(
+                        modelRow, 0
+                );
+
+                selectedTaskDetailId = -1;
+
+                loadStudentTasks(
+                        selectedTaskId,
+                        tableStudentGrade
+                );
+
+            } else {
+                selectedTaskId = -1;
+                selectedTaskDetailId = -1;
+                StudentGradeTableModel.setRowCount(0);
+                txtScore.setText("");
+            }
+        }
+    });
+}
       
-    private void initScheduleListener() {
-        comboClassTask.addActionListener(e -> {
-            int selectedIndex = comboClassTask.getSelectedIndex();
+    private void initScheduleListener(
+            JComboBox comboBox, JTable table) {
 
-            if (selectedIndex >= 0) {
+        comboBox.addActionListener(e -> {
+            int selectedIndex = comboBox.getSelectedIndex();
+
+            if (selectedIndex >= 0
+                    && selectedIndex < taskScheduleList.size()) {
+
                 OpenScheduleRow selectedSchedule
-                        = scheduleList.get(selectedIndex);
+                        = taskScheduleList.get(selectedIndex);
 
-                loadTasks(selectedSchedule.getId_schedule());
+                loadTasks(selectedSchedule.getId_schedule(), table);
             }
         });
     }
@@ -293,13 +426,14 @@ public class LecturerView extends javax.swing.JFrame {
         }
     }
     
-    private void loadScheduleComboBox() {
-        scheduleList = lecturerViewModel.getSchedules();
+    private void loadScheduleComboBox(
+            JComboBox combobox,
+            List<OpenScheduleRow> schedules) {
 
-        comboClassTask.removeAllItems();
+        combobox.removeAllItems();
 
-        for (OpenScheduleRow schedule : scheduleList) {
-            comboClassTask.addItem(
+        for (OpenScheduleRow schedule : schedules) {
+            combobox.addItem(
                     schedule.getSchedule_code() + " - "
                     + schedule.getSubject_name() + " ("
                     + schedule.getDay() + ", "
@@ -308,13 +442,15 @@ public class LecturerView extends javax.swing.JFrame {
         }
     }
     
-    private void displayTasks() {
-        TaskTableModel.setRowCount(0);
+    private void displayTasks(JTable table) {
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
+
+        model.setRowCount(0);
 
         List<Tasks> tasks = lecturerViewModel.getTasks();
 
         for (Tasks task : tasks) {
-            TaskTableModel.addRow(new Object[]{
+            model.addRow(new Object[]{
                 task.getId_task(),
                 task.getCode(),
                 task.getName()
@@ -324,20 +460,196 @@ public class LecturerView extends javax.swing.JFrame {
     
    
     
-    private void loadTasks(int idSchedule) {
+    private void loadTasks(int idSchedule, JTable table) {
         try {
             lecturerViewModel.loadTasksBySchedule(idSchedule);
-            displayTasks();
+            displayTasks(table);
 
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Failed to load tasks : " + ex.getMessage()
+                    "Failed to load tasks: " + ex.getMessage()
             );
         }
     }
     
     
+    private Tasks buildTasks(){
+        String taskcode = txtTaskCode.getText().trim();
+        String taskname = txtTaskName.getText().trim();
+        String description = txtTaskDescription.getText().trim();
+        
+        String deadline = txtDeadline.getText().trim();
+        LocalDate taskdeadline = LocalDate.parse(deadline);
+        
+        String weight = txtWeight.getText().trim();
+        double taskweight = Double.parseDouble(weight);
+        int selectedIndex = comboClassTask.getSelectedIndex();
+
+        if (selectedIndex < 0) {
+            JOptionPane.showMessageDialog(this, "Please choose a class first!");
+            return null;
+        }
+
+        try{
+            int idschedule = taskScheduleList.get(selectedIndex).getId_schedule();
+            
+        if ( taskcode.isEmpty() || taskname.isEmpty() || description.isEmpty()
+                || deadline.isEmpty() || weight.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "All field must be filled!",
+                    "Warning",
+                    JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+            return new Tasks(0, taskcode, taskname, description, taskdeadline, taskweight, idschedule);
+            
+        } catch (java.time.format.DateTimeParseException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Date format must be yyyy-MM-dd!");
+            return null;
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "weight must be numbers!");
+            return null;
+        }
+    }
+    
+    private void clearTaskFields() {
+        txtTaskCode.setText("");
+        txtTaskName.setText("");
+        txtTaskDescription.setText("");
+        txtDeadline.setText("");
+        txtWeight.setText("");
+    }
+    
+    private void displayStudentTasks(JTable table) {
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
+        model.setRowCount(0);
+
+        for (StudentTaskRow student : lecturerViewModel.getStudentTaskRows()) {
+            model.addRow(new Object[]{
+                student.getStudent_number(),
+                student.getStudent_name(),
+                student.getDeadline(),
+                student.getSubmitted_at(),
+                student.getScore()
+            });
+        }
+    }
+    
+    private void loadStudentTasks(int idTask, JTable table) {
+        try {
+            lecturerViewModel.loadStudentsByTask(idTask);
+            displayStudentTasks(table);
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Failed to load student tasks: " + ex.getMessage()
+            );
+        }
+    }
+
+    private void initClassGradeTable() {
+        ClassGradeTableModel = new DefaultTableModel();
+
+        ClassGradeTableModel.addColumn("Task ID");
+        ClassGradeTableModel.addColumn("Task Code");
+        ClassGradeTableModel.addColumn("Task Name");
+
+        tableClassGrade.setModel(ClassGradeTableModel);
+    }
+    
+    private void initStudentGradeTable() {
+        StudentGradeTableModel = new DefaultTableModel();
+        StudentGradeTableModel.addColumn("Student Number");
+        StudentGradeTableModel.addColumn("Student Name");
+        StudentGradeTableModel.addColumn("Deadline");
+        StudentGradeTableModel.addColumn("Submitted At");
+        StudentGradeTableModel.addColumn("Score");
+
+        tableStudentGrade.setModel(StudentGradeTableModel);
+    }
+    
+    private void displayGradeTasks() {
+        ClassGradeTableModel.setRowCount(0);
+
+        List<Tasks> tasks = lecturerViewModel.getTasks();
+
+        for (Tasks task : tasks) {
+            ClassGradeTableModel.addRow(new Object[]{
+                task.getId_task(),
+                task.getCode(),
+                task.getName()
+            });
+        }
+    }
+    
+    private void initGradeScheduleListener(JComboBox combobox) {
+        combobox.addActionListener(e -> {
+            int selectedIndex = combobox.getSelectedIndex();
+
+            if (selectedIndex >= 0) {
+                OpenScheduleRow selectedSchedule = gradeScheduleList.get(selectedIndex);
+
+                try {
+                    lecturerViewModel.loadTasksBySchedule(
+                            selectedSchedule.getId_schedule()
+                    );
+
+                    displayGradeTasks();
+
+                    StudentGradeTableModel.setRowCount(0);
+                    selectedTaskId = -1;
+
+                } catch (SQLException ex) {
+                    JOptionPane.showMessageDialog(this,
+                            "Failed to load tasks: " + ex.getMessage());
+                }
+            }
+        });
+    }
+    
+    private void setTaskScore() {
+        if (selectedTaskDetailId < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select a student first!");
+            return;
+        }
+
+        try {
+            String scoreText = txtScore.getText().trim();
+
+            if (scoreText.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "Please enter a score!");
+                return;
+            }
+
+            int score = Integer.parseInt(scoreText);
+
+            if (score < 0 || score > 100) {
+                JOptionPane.showMessageDialog(this,
+                        "Score must be between 0 and 100!");
+                return;
+            }
+
+            lecturerViewModel.updateTaskScore(selectedTaskDetailId, score);
+
+            JOptionPane.showMessageDialog(this,
+                    "Score updated successfully!");
+
+            loadStudentTasks(selectedTaskId, tableStudentGrade);
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Score must be a valid number!");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to update score: " + ex.getMessage());
+        }
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -381,6 +693,7 @@ public class LecturerView extends javax.swing.JFrame {
         btnClear = new javax.swing.JButton();
         jLabel15 = new javax.swing.JLabel();
         txtWeight = new javax.swing.JTextField();
+        btnRefresh = new javax.swing.JButton();
         panelGrading = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
         comboClassGrade = new javax.swing.JComboBox<>();
@@ -393,8 +706,9 @@ public class LecturerView extends javax.swing.JFrame {
         btnSubmitGrade = new javax.swing.JButton();
         jLabel16 = new javax.swing.JLabel();
         lblStudentIDGrading = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
+        btnSetScore = new javax.swing.JButton();
         txtScore = new javax.swing.JTextField();
+        btnRefreshGrade = new javax.swing.JButton();
 
         jLabel2.setText("jLabel2");
 
@@ -451,7 +765,7 @@ public class LecturerView extends javax.swing.JFrame {
                     .addComponent(comboPeriod, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(138, Short.MAX_VALUE))
+                .addContainerGap(139, Short.MAX_VALUE))
         );
 
         tabLecturer.addTab("Schedules", Schedules);
@@ -495,13 +809,18 @@ public class LecturerView extends javax.swing.JFrame {
         btnAddTask.addActionListener(this::btnAddTaskActionPerformed);
 
         btnUpdate.setText("Update");
+        btnUpdate.addActionListener(this::btnUpdateActionPerformed);
 
         btnDeleteTask.setText("Delete");
         btnDeleteTask.addActionListener(this::btnDeleteTaskActionPerformed);
 
         btnClear.setText("Clear");
+        btnClear.addActionListener(this::btnClearActionPerformed);
 
         jLabel15.setText("Weight   :");
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(this::btnRefreshActionPerformed);
 
         javax.swing.GroupLayout panelTasksLayout = new javax.swing.GroupLayout(panelTasks);
         panelTasks.setLayout(panelTasksLayout);
@@ -512,46 +831,47 @@ public class LecturerView extends javax.swing.JFrame {
                 .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane2)
                     .addGroup(panelTasksLayout.createSequentialGroup()
-                        .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(panelTasksLayout.createSequentialGroup()
-                                .addComponent(jLabel4)
+                        .addComponent(jLabel6)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, panelTasksLayout.createSequentialGroup()
+                                .addComponent(jLabel8)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(comboClassTask, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                            .addGroup(panelTasksLayout.createSequentialGroup()
-                                .addComponent(jLabel6)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, panelTasksLayout.createSequentialGroup()
-                                        .addComponent(jLabel8)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addComponent(txtTaskCode))
-                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, panelTasksLayout.createSequentialGroup()
-                                        .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addComponent(jLabel9)
-                                            .addComponent(jLabel10)
-                                            .addComponent(jLabel11)
-                                            .addComponent(jLabel15))
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addComponent(txtDeadline)
-                                            .addComponent(jScrollPane3)
-                                            .addComponent(txtTaskName)
-                                            .addComponent(txtWeight, javax.swing.GroupLayout.PREFERRED_SIZE, 427, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 89, Short.MAX_VALUE)
+                                .addComponent(txtTaskCode))
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, panelTasksLayout.createSequentialGroup()
                                 .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                        .addComponent(btnAddTask, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE)
-                                        .addComponent(btnUpdate, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE))
-                                    .addComponent(btnDeleteTask, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(btnClear, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                        .addContainerGap())))
+                                    .addComponent(jLabel9)
+                                    .addComponent(jLabel10)
+                                    .addComponent(jLabel11)
+                                    .addComponent(jLabel15))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtDeadline)
+                                    .addComponent(jScrollPane3)
+                                    .addComponent(txtTaskName)
+                                    .addComponent(txtWeight, javax.swing.GroupLayout.PREFERRED_SIZE, 427, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 89, Short.MAX_VALUE)
+                        .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(btnAddTask, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE)
+                                .addComponent(btnUpdate, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE))
+                            .addComponent(btnDeleteTask, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnClear, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addContainerGap())
+                    .addGroup(panelTasksLayout.createSequentialGroup()
+                        .addComponent(jLabel4)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(comboClassTask, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnRefresh))))
         );
         panelTasksLayout.setVerticalGroup(
             panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelTasksLayout.createSequentialGroup()
                 .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(comboClassTask, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel4))
+                    .addComponent(jLabel4)
+                    .addComponent(btnRefresh))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 159, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
@@ -562,11 +882,9 @@ public class LecturerView extends javax.swing.JFrame {
                         .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(panelTasksLayout.createSequentialGroup()
                                 .addGap(4, 4, 4)
-                                .addComponent(jLabel6)
-                                .addGap(37, 37, 37))
-                            .addGroup(panelTasksLayout.createSequentialGroup()
-                                .addComponent(btnUpdate, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)))
+                                .addComponent(jLabel6))
+                            .addComponent(btnUpdate, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnDeleteTask, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnClear, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -636,8 +954,11 @@ public class LecturerView extends javax.swing.JFrame {
 
         lblStudentIDGrading.setText("Selected Student ID : -");
 
-        jButton1.setText("Set Score");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
+        btnSetScore.setText("Set Score");
+        btnSetScore.addActionListener(this::btnSetScoreActionPerformed);
+
+        btnRefreshGrade.setText("Refresh");
+        btnRefreshGrade.addActionListener(this::btnRefreshGradeActionPerformed);
 
         javax.swing.GroupLayout panelGradingLayout = new javax.swing.GroupLayout(panelGrading);
         panelGrading.setLayout(panelGradingLayout);
@@ -646,35 +967,38 @@ public class LecturerView extends javax.swing.JFrame {
             .addGroup(panelGradingLayout.createSequentialGroup()
                 .addGap(17, 17, 17)
                 .addGroup(panelGradingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(panelGradingLayout.createSequentialGroup()
-                        .addComponent(jScrollPane5, javax.swing.GroupLayout.PREFERRED_SIZE, 603, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(panelGradingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(btnSubmitGrade, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel16)
-                            .addComponent(lblStudentIDGrading, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(txtScore)))
                     .addComponent(jScrollPane4)
                     .addGroup(panelGradingLayout.createSequentialGroup()
-                        .addGroup(panelGradingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel13)
-                            .addGroup(panelGradingLayout.createSequentialGroup()
-                                .addComponent(jLabel12)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(comboClassGrade, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(jLabel13)
                         .addContainerGap())
                     .addGroup(panelGradingLayout.createSequentialGroup()
-                        .addComponent(jLabel14)
-                        .addGap(0, 0, Short.MAX_VALUE))))
+                        .addGroup(panelGradingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(panelGradingLayout.createSequentialGroup()
+                                .addComponent(jScrollPane5, javax.swing.GroupLayout.PREFERRED_SIZE, 603, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addGroup(panelGradingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(btnSubmitGrade, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(jLabel16)
+                                    .addComponent(lblStudentIDGrading, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btnSetScore, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(txtScore)))
+                            .addComponent(jLabel14))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(panelGradingLayout.createSequentialGroup()
+                        .addComponent(jLabel12)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(comboClassGrade, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnRefreshGrade))))
         );
         panelGradingLayout.setVerticalGroup(
             panelGradingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelGradingLayout.createSequentialGroup()
                 .addGroup(panelGradingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel12)
-                    .addComponent(comboClassGrade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(comboClassGrade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRefreshGrade))
+                .addGap(12, 12, 12)
                 .addComponent(jLabel13)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -692,8 +1016,8 @@ public class LecturerView extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtScore, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(7, 7, 7)
-                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 40, Short.MAX_VALUE)
+                        .addComponent(btnSetScore, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 34, Short.MAX_VALUE)
                         .addComponent(btnSubmitGrade, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap())
         );
@@ -762,23 +1086,190 @@ public class LecturerView extends javax.swing.JFrame {
 
     private void btnAddTaskActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddTaskActionPerformed
         // TODO add your handling code here:
+        Tasks newTask = buildTasks();
+
+        if (newTask == null) {
+            return;
+        }
+
+        try {
+            int generatedId = taskdao.add(newTask);
+
+            JOptionPane.showMessageDialog(this,
+                    "Task Added! ID: " + generatedId);
+
+            int selectedIndex = comboClassTask.getSelectedIndex();
+
+            if (selectedIndex >= 0) {
+                loadTasks(taskScheduleList.get(selectedIndex).getId_schedule(), tableTask);
+            }
+
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to add task: " + ex.getMessage());
+        }
     }//GEN-LAST:event_btnAddTaskActionPerformed
 
     private void btnDeleteTaskActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteTaskActionPerformed
         // TODO add your handling code here:
+        if (selectedTaskId == -1) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select a task!");
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure want to delete this task??",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            try {
+                taskdao.delete(selectedTaskId);
+
+                JOptionPane.showMessageDialog(this, "Task deleted successfully!");
+
+                selectedTaskId = -1;
+                clearTaskFields();
+
+                int index = comboClassTask.getSelectedIndex();
+                if (index >= 0) {
+                    loadTasks(taskScheduleList.get(index).getId_schedule(), tableTask);
+                }
+
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this,
+                        "Unable to delete task: " + ex.getMessage());
+            }
+        }
     }//GEN-LAST:event_btnDeleteTaskActionPerformed
 
     private void btnSubmitGradeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSubmitGradeActionPerformed
         // TODO add your handling code here:
+        int selectedIndex = comboClassGrade.getSelectedIndex();
+
+        if (selectedIndex < 0 || selectedIndex >= gradeScheduleList.size()) {
+            JOptionPane.showMessageDialog(this, "Please select a class first!");
+            return;
+        }
+
+        int idSchedule
+                = gradeScheduleList.get(selectedIndex).getId_schedule();
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Submit end grades for all students in this class?",
+                "Confirmation",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            lecturerViewModel.submitEndGrades(idSchedule);
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "End grades submitted successfully!"
+            );
+
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Failed to submit end grades: " + ex.getMessage()
+            );
+        }
     }//GEN-LAST:event_btnSubmitGradeActionPerformed
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void btnSetScoreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSetScoreActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+        setTaskScore();
+        
+    }//GEN-LAST:event_btnSetScoreActionPerformed
 
     private void comboClassGradeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_comboClassGradeActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_comboClassGradeActionPerformed
+
+    private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
+        // TODO add your handling code here:
+        if (selectedTaskId == -1) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select a task!");
+            return;
+        }
+
+        Tasks updatedTask = buildTasks();
+
+        if (updatedTask == null) {
+            return;
+        }
+
+        Tasks task = new Tasks(
+                selectedTaskId,
+                updatedTask.getCode(),
+                updatedTask.getName(),
+                updatedTask.getDescription(),
+                updatedTask.getDeadline(),
+                updatedTask.getWeight(),
+                updatedTask.getId_schedule()
+        );
+
+        try {
+            taskdao.update(task);
+
+            JOptionPane.showMessageDialog(this, "Task updated successfully!");
+
+            int index = comboClassTask.getSelectedIndex();
+            if (index >= 0) {
+                loadTasks(taskScheduleList.get(index).getId_schedule(), tableTask);
+            }
+
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to update task: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnUpdateActionPerformed
+
+    private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
+        // TODO add your handling code here:
+        clearTaskFields();
+    }//GEN-LAST:event_btnClearActionPerformed
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        // TODO add your handling code here:
+        int selectedIndex = comboClassTask.getSelectedIndex();
+
+        if (selectedIndex < 0 || selectedIndex >= taskScheduleList.size()) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select a class first!",
+                    "Warning",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int idSchedule = taskScheduleList.get(selectedIndex).getId_schedule();
+
+        selectedTaskId = -1;
+        clearTaskFields();
+
+        loadTasks(idSchedule, tableTask);
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
+    private void btnRefreshGradeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshGradeActionPerformed
+        // TODO add your handling code here:
+        if (selectedTaskId < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select a task first!");
+            return;
+        }
+
+        loadStudentTasks(selectedTaskId, tableStudentGrade);
+    }//GEN-LAST:event_btnRefreshGradeActionPerformed
 
     /**
      * @param args the command line arguments
@@ -811,12 +1302,14 @@ public class LecturerView extends javax.swing.JFrame {
     private javax.swing.JButton btnClear;
     private javax.swing.JButton btnDeleteTask;
     private javax.swing.JButton btnLogout;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnRefreshGrade;
+    private javax.swing.JButton btnSetScore;
     private javax.swing.JButton btnSubmitGrade;
     private javax.swing.JButton btnUpdate;
     private javax.swing.JComboBox<String> comboClassGrade;
     private javax.swing.JComboBox<String> comboClassTask;
     private javax.swing.JComboBox<String> comboPeriod;
-    private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;

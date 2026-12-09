@@ -24,7 +24,7 @@ public class Semesters {
         this.academicTerm = academicTerm;
     }
 
-    public int getIdSemester() {
+    public int getId_semester() {
         return idSemester;
     }
 
@@ -42,5 +42,10 @@ public class Semesters {
 
     public String getAcademicTerm() {
         return academicTerm;
+    }
+    
+    @Override
+    public String toString() {
+        return academicYear + " - " + academicTerm;
     }
 }

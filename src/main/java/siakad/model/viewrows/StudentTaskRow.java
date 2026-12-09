@@ -17,15 +17,18 @@ public class StudentTaskRow {
         private LocalDate deadline;
         private LocalDate submitted_at;
         private Integer score;
+        private int id_enrollment;
 
     public StudentTaskRow(
-            int id_task_detail, 
-            String student_number, 
-            String student_name, 
-            LocalDate deadline, 
-            LocalDate submitted_at, 
+            int id_task_detail,
+            int id_enrollment,
+            String student_number,
+            String student_name,
+            LocalDate deadline,
+            LocalDate submitted_at,
             Integer score) {
         this.id_task_detail = id_task_detail;
+        this.id_enrollment = id_enrollment;
         this.student_number = student_number;
         this.student_name = student_name;
         this.deadline = deadline;
@@ -55,6 +58,10 @@ public class StudentTaskRow {
 
     public Integer getScore() {
         return score;
+    }
+    
+    public int getId_enrollment() {
+        return id_enrollment;
     }
     
 }

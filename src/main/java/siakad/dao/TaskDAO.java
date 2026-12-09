@@ -46,6 +46,9 @@ public class TaskDAO {
                         idTask = keys.getInt(1);
                     }
                 }
+                
+                createTaskDetails(conn, idTask, tasks.getId_schedule());
+                
                     conn.commit();
                     return idTask;
                 } catch (SQLException e){
@@ -207,6 +210,25 @@ public class TaskDAO {
         }
 
         return result;
+    }
+    
+    private void createTaskDetails(
+            Connection conn,
+            int idTask,
+            int idSchedule) throws SQLException {
+
+        String sql
+                = "INSERT INTO Task_Detail (id_enrollment, id_task) "
+                + "SELECT id_enrollment, ? "
+                + "FROM Enrollments "
+                + "WHERE id_schedule = ?";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idTask);
+            ps.setInt(2, idSchedule);
+
+            ps.executeUpdate();
+        }
     }
         
 }

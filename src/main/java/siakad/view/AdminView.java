@@ -21,9 +21,13 @@ import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import siakad.auth.Session;
 import siakad.model.Lecturers;
+import siakad.model.Room;
 import siakad.model.Students;
 import siakad.model.Users;
 import siakad.model.admin;
+import siakad.model.Schedules;
+import siakad.model.Semesters;
+import siakad.model.Subjects;
 import siakad.viewmodel.AdminViewModel;
 import siakad.viewmodel.AdminViewModel.FacultyOption;
 import siakad.viewmodel.AdminViewModel.ProgramOption;
@@ -41,10 +45,21 @@ public class AdminView extends javax.swing.JFrame {
     private DefaultTableModel studentTableModel;
     private DefaultTableModel lecturerTableModel;
     private DefaultTableModel adminTableModel;
+    private DefaultTableModel scheduleTableModel;
+    private List<Schedules> scheduleOptions = new ArrayList<>();
+    private Schedules selectedSchedule;
 
     private List<FacultyOption> facultyOptions = new ArrayList<>();
     private List<ProgramOption> studentProgramOptions = new ArrayList<>();
     private List<ProgramOption> lecturerProgramOptions = new ArrayList<>();
+    private List<FacultyOption> scheduleFacultyOptions = new ArrayList<>();
+    private List<ProgramOption> scheduleProgramOptions = new ArrayList<>();
+    private List<Subjects> allScheduleSubjects = new ArrayList<>();
+    private List<Subjects> scheduleSubjectOptions = new ArrayList<>();
+    private List<Lecturers> allScheduleLecturers = new ArrayList<>();
+    private List<Lecturers> scheduleLecturerOptions = new ArrayList<>();
+    private List<Room> scheduleRoomOptions = new ArrayList<>();
+    private List<Semesters> scheduleSemesterOptions = new ArrayList<>();
 
     private Students selectedStudent;
     private Lecturers selectedLecturer;
@@ -131,7 +146,6 @@ public class AdminView extends javax.swing.JFrame {
         lblPassword = new javax.swing.JLabel();
         txtPasswordLecturer = new javax.swing.JTextField();
         panelSubjects = new javax.swing.JPanel();
-        panelSchedules = new javax.swing.JPanel();
         panelRoom = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
         TableRoom = new javax.swing.JTable();
@@ -150,6 +164,40 @@ public class AdminView extends javax.swing.JFrame {
         btnDeleteRoom = new javax.swing.JButton();
         btnClearRoom = new javax.swing.JButton();
         panelProgramsFaculty = new javax.swing.JPanel();
+        panelSchedules = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tableSchedule = new javax.swing.JTable();
+        jLabel8 = new javax.swing.JLabel();
+        txtScheduleID = new javax.swing.JTextField();
+        jLabel9 = new javax.swing.JLabel();
+        jLabel10 = new javax.swing.JLabel();
+        txtScheduleCode = new javax.swing.JTextField();
+        jLabel11 = new javax.swing.JLabel();
+        comboDay = new javax.swing.JComboBox<>();
+        txtStartHour = new javax.swing.JTextField();
+        txtEndHour = new javax.swing.JTextField();
+        jLabel12 = new javax.swing.JLabel();
+        jLabel13 = new javax.swing.JLabel();
+        comboStatus = new javax.swing.JComboBox<>();
+        jLabel15 = new javax.swing.JLabel();
+        comboSubjectSchedule = new javax.swing.JComboBox<>();
+        jLabel16 = new javax.swing.JLabel();
+        jLabel17 = new javax.swing.JLabel();
+        comboProgramSchedule = new javax.swing.JComboBox<>();
+        jLabel18 = new javax.swing.JLabel();
+        jLabel19 = new javax.swing.JLabel();
+        txtQuota = new javax.swing.JTextField();
+        comboSemesterSchedule = new javax.swing.JComboBox<>();
+        jLabel20 = new javax.swing.JLabel();
+        comboRoomSchedule = new javax.swing.JComboBox<>();
+        jLabel21 = new javax.swing.JLabel();
+        comboLecturerSchedule = new javax.swing.JComboBox<>();
+        jLabel22 = new javax.swing.JLabel();
+        btnAddSchedule = new javax.swing.JButton();
+        btnDeleteSchedule = new javax.swing.JButton();
+        btnUpdateSchedule = new javax.swing.JButton();
+        btnClearSchedule = new javax.swing.JButton();
+        comboFacultySchedule = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -296,7 +344,7 @@ public class AdminView extends javax.swing.JFrame {
                         .addGroup(panelStudentsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(btnClearStudent, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(btnDeleteStudent, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addContainerGap(40, Short.MAX_VALUE))
+                .addContainerGap(20, Short.MAX_VALUE))
         );
 
         tabAdmin.addTab("Students", panelStudents);
@@ -367,7 +415,7 @@ public class AdminView extends javax.swing.JFrame {
                             .addComponent(lblTotalLecturers))
                         .addGroup(panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelLecturersLayout.createSequentialGroup()
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 312, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 311, Short.MAX_VALUE)
                                 .addGroup(panelLecturersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                                     .addComponent(btnDeleteLecturer, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(btnAddLecturer, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -447,27 +495,14 @@ public class AdminView extends javax.swing.JFrame {
         panelSubjects.setLayout(panelSubjectsLayout);
         panelSubjectsLayout.setHorizontalGroup(
             panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1198, Short.MAX_VALUE)
+            .addGap(0, 1197, Short.MAX_VALUE)
         );
         panelSubjectsLayout.setVerticalGroup(
             panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 533, Short.MAX_VALUE)
         );
 
-        tabAdmin.addTab("Subjects", panelSubjects);
-
-        javax.swing.GroupLayout panelSchedulesLayout = new javax.swing.GroupLayout(panelSchedules);
-        panelSchedules.setLayout(panelSchedulesLayout);
-        panelSchedulesLayout.setHorizontalGroup(
-            panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1198, Short.MAX_VALUE)
-        );
-        panelSchedulesLayout.setVerticalGroup(
-            panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 533, Short.MAX_VALUE)
-        );
-
-        tabAdmin.addTab("Schedules", panelSchedules);
+        tabAdmin.addTab("Subject", panelSubjects);
 
         TableRoom.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -519,32 +554,32 @@ public class AdminView extends javax.swing.JFrame {
                     .addComponent(jLabel2)
                     .addGroup(panelRoomLayout.createSequentialGroup()
                         .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 570, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblRoom))
+                            .addComponent(lblRoom)
+                            .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 570, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(36, 36, 36)
                         .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(txtIdRoom)
-                            .addComponent(txtRoomCode)
                             .addComponent(txtRoomLocation)
                             .addComponent(txtRoomCapacity)
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelRoomLayout.createSequentialGroup()
-                                .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, panelRoomLayout.createSequentialGroup()
+                                .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(panelRoomLayout.createSequentialGroup()
                                         .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                             .addComponent(jLabel3)
                                             .addComponent(jLabel4)
                                             .addComponent(jLabel5)
                                             .addComponent(jLabel6))
-                                        .addGap(0, 0, Short.MAX_VALUE))
-                                    .addGroup(panelRoomLayout.createSequentialGroup()
-                                        .addGap(0, 276, Short.MAX_VALUE)
-                                        .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                            .addComponent(btnDeleteRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                            .addComponent(btnAddRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                        .addGap(0, 337, Short.MAX_VALUE))
+                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelRoomLayout.createSequentialGroup()
+                                        .addGap(0, 0, Short.MAX_VALUE)
+                                        .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                            .addComponent(btnDeleteRoom, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE)
+                                            .addComponent(btnAddRoom, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
                                 .addGap(18, 18, 18)
                                 .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                     .addComponent(btnUpdateRoom, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(btnClearRoom, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE))))))
+                                    .addComponent(btnClearRoom, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE)))
+                            .addComponent(txtRoomCode))))
                 .addContainerGap())
         );
         panelRoomLayout.setVerticalGroup(
@@ -570,9 +605,9 @@ public class AdminView extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtRoomCapacity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(83, 83, 83)
-                        .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnAddRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnUpdateRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btnUpdateRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnAddRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(18, 18, 18)
                         .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(btnClearRoom, javax.swing.GroupLayout.DEFAULT_SIZE, 35, Short.MAX_VALUE)
@@ -581,7 +616,7 @@ public class AdminView extends javax.swing.JFrame {
                         .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 405, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(lblRoom)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(84, Short.MAX_VALUE))
         );
 
         tabAdmin.addTab("Rooms", panelRoom);
@@ -590,7 +625,7 @@ public class AdminView extends javax.swing.JFrame {
         panelProgramsFaculty.setLayout(panelProgramsFacultyLayout);
         panelProgramsFacultyLayout.setHorizontalGroup(
             panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1198, Short.MAX_VALUE)
+            .addGap(0, 1197, Short.MAX_VALUE)
         );
         panelProgramsFacultyLayout.setVerticalGroup(
             panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -598,6 +633,220 @@ public class AdminView extends javax.swing.JFrame {
         );
 
         tabAdmin.addTab("Programs & Faculty", panelProgramsFaculty);
+
+        tableSchedule.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane1.setViewportView(tableSchedule);
+
+        jLabel8.setText("Schedules");
+
+        txtScheduleID.setEditable(false);
+        txtScheduleID.addActionListener(this::txtScheduleIDActionPerformed);
+
+        jLabel9.setText("Schedule ID");
+
+        jLabel10.setText("Schedule Code");
+
+        txtScheduleCode.addActionListener(this::txtScheduleCodeActionPerformed);
+
+        jLabel11.setText("Day");
+
+        txtStartHour.addActionListener(this::txtStartHourActionPerformed);
+
+        jLabel12.setText("Start Hour");
+
+        jLabel13.setText("End Hour");
+
+        comboStatus.addActionListener(this::comboStatusActionPerformed);
+
+        jLabel15.setText("Status");
+
+        comboSubjectSchedule.addActionListener(this::comboSubjectScheduleActionPerformed);
+
+        jLabel16.setText("Subject");
+
+        jLabel17.setText("Program");
+
+        jLabel18.setText("Faculty");
+
+        jLabel19.setText("Quota");
+
+        txtQuota.addActionListener(this::txtQuotaActionPerformed);
+
+        jLabel20.setText("Semester");
+
+        jLabel21.setText("Room");
+
+        jLabel22.setText("Lecturer");
+
+        btnAddSchedule.setText("Add");
+        btnAddSchedule.addActionListener(this::btnAddScheduleActionPerformed);
+
+        btnDeleteSchedule.setText("Delete");
+        btnDeleteSchedule.addActionListener(this::btnDeleteScheduleActionPerformed);
+
+        btnUpdateSchedule.setText("Update");
+        btnUpdateSchedule.setToolTipText("");
+        btnUpdateSchedule.addActionListener(this::btnUpdateScheduleActionPerformed);
+
+        btnClearSchedule.setText("Clear");
+        btnClearSchedule.addActionListener(this::btnClearScheduleActionPerformed);
+
+        javax.swing.GroupLayout panelSchedulesLayout = new javax.swing.GroupLayout(panelSchedules);
+        panelSchedules.setLayout(panelSchedulesLayout);
+        panelSchedulesLayout.setHorizontalGroup(
+            panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelSchedulesLayout.createSequentialGroup()
+                .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelSchedulesLayout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jLabel8))
+                    .addGroup(panelSchedulesLayout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 570, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(txtScheduleCode)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(jLabel16)
+                                .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                    .addComponent(comboSubjectSchedule, javax.swing.GroupLayout.Alignment.LEADING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, panelSchedulesLayout.createSequentialGroup()
+                                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                            .addComponent(jLabel9, javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(jLabel10, javax.swing.GroupLayout.Alignment.LEADING))
+                                        .addGap(79, 79, 79))
+                                    .addGroup(panelSchedulesLayout.createSequentialGroup()
+                                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(jLabel11)
+                                            .addComponent(comboDay, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGap(18, 18, 18)
+                                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(txtStartHour, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(jLabel12))
+                                        .addGap(25, 25, 25)
+                                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(txtEndHour, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(jLabel13))
+                                        .addGap(18, 18, 18)
+                                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addGroup(panelSchedulesLayout.createSequentialGroup()
+                                                .addComponent(jLabel19)
+                                                .addGap(0, 0, Short.MAX_VALUE))
+                                            .addComponent(txtQuota)))
+                                    .addGroup(panelSchedulesLayout.createSequentialGroup()
+                                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                            .addGroup(panelSchedulesLayout.createSequentialGroup()
+                                                .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                                    .addComponent(comboLecturerSchedule, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                    .addGroup(panelSchedulesLayout.createSequentialGroup()
+                                                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelSchedulesLayout.createSequentialGroup()
+                                                                .addComponent(comboRoomSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                                .addGap(27, 27, 27))
+                                                            .addGroup(panelSchedulesLayout.createSequentialGroup()
+                                                                .addComponent(jLabel21)
+                                                                .addGap(152, 152, 152)))
+                                                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                                            .addComponent(jLabel18)
+                                                            .addComponent(comboFacultySchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                                .addGap(23, 23, 23))
+                                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, panelSchedulesLayout.createSequentialGroup()
+                                                .addComponent(jLabel22)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)))
+                                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                                .addComponent(jLabel15)
+                                                .addComponent(comboStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                            .addComponent(comboProgramSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(jLabel17))))
+                                .addComponent(jLabel20)
+                                .addComponent(comboSemesterSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(txtScheduleID, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(panelSchedulesLayout.createSequentialGroup()
+                                .addComponent(btnAddSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(12, 12, 12)
+                                .addComponent(btnDeleteSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnUpdateSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnClearSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                .addGap(15, 75, Short.MAX_VALUE))
+        );
+        panelSchedulesLayout.setVerticalGroup(
+            panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelSchedulesLayout.createSequentialGroup()
+                .addComponent(jLabel8)
+                .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelSchedulesLayout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel20)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(comboSemesterSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel9)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtScheduleID, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel10)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtScheduleCode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel11)
+                            .addComponent(jLabel12)
+                            .addComponent(jLabel13)
+                            .addComponent(jLabel19))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(comboDay, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtStartHour, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtEndHour, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtQuota, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(8, 8, 8)
+                        .addComponent(jLabel16)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(comboSubjectSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel17)
+                            .addComponent(jLabel18)
+                            .addComponent(jLabel21))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(comboProgramSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(comboRoomSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(comboFacultySchedule, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel15)
+                            .addComponent(jLabel22))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(comboStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(comboLecturerSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnAddSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnDeleteSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnUpdateSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnClearSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelSchedulesLayout.createSequentialGroup()
+                        .addGap(7, 7, 7)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 438, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(96, 96, 96))
+        );
+
+        tabAdmin.addTab("Schedules", panelSchedules);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -608,14 +857,14 @@ public class AdminView extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(jLabel1)
-                        .addGap(1393, 1393, 1393)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(lblWelcome)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnLogout))
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                         .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 1769, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addComponent(tabAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 1330, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(23, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -861,6 +1110,50 @@ public class AdminView extends javax.swing.JFrame {
         // No-op
     }//GEN-LAST:event_txtIdStudentActionPerformed
 
+    private void txtScheduleCodeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtScheduleCodeActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtScheduleCodeActionPerformed
+
+    private void txtStartHourActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtStartHourActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtStartHourActionPerformed
+
+    private void comboStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_comboStatusActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_comboStatusActionPerformed
+
+    private void comboSubjectScheduleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_comboSubjectScheduleActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_comboSubjectScheduleActionPerformed
+
+    private void txtScheduleIDActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtScheduleIDActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtScheduleIDActionPerformed
+
+    private void txtQuotaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtQuotaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtQuotaActionPerformed
+
+    private void btnAddScheduleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddScheduleActionPerformed
+        // TODO add your handling code here:
+        addSchedule();
+    }//GEN-LAST:event_btnAddScheduleActionPerformed
+
+    private void btnUpdateScheduleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateScheduleActionPerformed
+        // TODO add your handling code here:
+        updateSchedule();
+    }//GEN-LAST:event_btnUpdateScheduleActionPerformed
+
+    private void btnClearScheduleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearScheduleActionPerformed
+        // TODO add your handling code here:
+        clearScheduleForm();
+    }//GEN-LAST:event_btnClearScheduleActionPerformed
+
+    private void btnDeleteScheduleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteScheduleActionPerformed
+        // TODO add your handling code here:
+        deleteSchedule();
+    }//GEN-LAST:event_btnDeleteScheduleActionPerformed
+
     private void initUserManagement() {
         Users currentUser = Session.getCurrentUsers();
         if (currentUser != null && currentUser.getName() != null) {
@@ -874,6 +1167,8 @@ public class AdminView extends javax.swing.JFrame {
 
         initStudentTable();
         initLecturerTable();
+        initScheduleTable();
+        loadScheduleTable();
         buildManageAdminsTab();
 
         btnClearStudent.addActionListener(e -> clearStudentForm());
@@ -887,6 +1182,14 @@ public class AdminView extends javax.swing.JFrame {
         ComboFaculty.addActionListener(e -> {
             if (!updatingCombos) {
                 refreshProgramCombo(ComboFaculty, ComboProgram, false);
+            }
+        });
+        comboProgramSchedule.addActionListener(e -> {
+            refreshScheduleDependentCombos();
+        });
+        tableSchedule.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                selectScheduleFromTable();
             }
         });
 
@@ -932,6 +1235,10 @@ public class AdminView extends javax.swing.JFrame {
                     populateLecturerForm(adminViewModel.getLecturers().get(row));
                 }
             }
+        });
+        
+        comboFacultySchedule.addActionListener(e -> {
+            refreshScheduleProgramCombo();
         });
     }
 
@@ -1068,9 +1375,26 @@ public class AdminView extends javax.swing.JFrame {
             facultyOptions = adminViewModel.loadFaculties();
             adminViewModel.loadPrograms();
             populateFacultyCombos();
+            scheduleFacultyOptions = facultyOptions;
+            populateScheduleFacultyCombo();
+            populateScheduleEnumCombos();
+            
+            allScheduleSubjects = adminViewModel.loadScheduleSubjects();
+            populateScheduleSubjectCombo();
+            
+            allScheduleLecturers = adminViewModel.loadScheduleLecturers();
+            populateScheduleLecturerCombo();
+            
+            refreshScheduleDependentCombos();
+            
+            scheduleRoomOptions = adminViewModel.loadScheduleRooms();
+            populateScheduleRoomCombo();
+            scheduleSemesterOptions = adminViewModel.loadScheduleSemesters();
+            populateScheduleSemesterCombo();
             loadStudentTable();
             loadLecturerTable();
             loadAdminTable();
+            loadScheduleTable();
         } catch (SQLException ex) {
             logger.log(java.util.logging.Level.SEVERE, "Gagal memuat data awal AdminView", ex);
             showError("Gagal memuat data dari database: " + ex.getMessage());
@@ -1323,7 +1647,7 @@ public class AdminView extends javax.swing.JFrame {
             showError("Gagal menghapus admin: " + ex.getMessage());
         }
     }
-
+    
     private void showInfo(String message) {
         JOptionPane.showMessageDialog(this, message, "Informasi", JOptionPane.INFORMATION_MESSAGE);
     }
@@ -1336,6 +1660,521 @@ public class AdminView extends javax.swing.JFrame {
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
+    private void populateScheduleFacultyCombo() {
+        comboFacultySchedule.removeAllItems();
+
+        for (FacultyOption f : scheduleFacultyOptions) {
+            comboFacultySchedule.addItem(f.toString());
+        }
+
+        refreshScheduleProgramCombo();
+    }
+    
+    private void refreshScheduleProgramCombo() {
+        FacultyOption faculty = getSelectedScheduleFaculty();
+
+        scheduleProgramOptions = (faculty == null)
+                ? new ArrayList<>()
+                : adminViewModel.getProgramsByFaculty(faculty.getIdFaculty());
+
+        comboProgramSchedule.removeAllItems();
+
+        for (ProgramOption p : scheduleProgramOptions) {
+            comboProgramSchedule.addItem(p.toString());
+        }
+    }
+    
+    private FacultyOption getSelectedScheduleFaculty() {
+        int idx = comboFacultySchedule.getSelectedIndex();
+
+        if (idx < 0 || idx >= scheduleFacultyOptions.size()) {
+            return null;
+        }
+
+        return scheduleFacultyOptions.get(idx);
+    }
+
+    private ProgramOption getSelectedScheduleProgram() {
+        int idx = comboProgramSchedule.getSelectedIndex();
+
+        if (idx < 0 || idx >= scheduleProgramOptions.size()) {
+            return null;
+        }
+
+        return scheduleProgramOptions.get(idx);
+    }
+    
+    private void populateScheduleEnumCombos() {
+        comboDay.removeAllItems();
+        comboStatus.removeAllItems();
+
+        for (Schedules.Day day : Schedules.Day.values()) {
+            comboDay.addItem(day.name());
+        }
+
+        for (Schedules.Registration_Status status : Schedules.Registration_Status.values()) {
+            comboStatus.addItem(status.name());
+        }
+    }
+    
+    private void populateScheduleSubjectCombo() {
+        comboSubjectSchedule.removeAllItems();
+
+        for (Subjects subject : scheduleSubjectOptions) {
+            comboSubjectSchedule.addItem(
+                    subject.getCode() + " - " + subject.getName()
+            );
+        }
+    }
+    
+    private Subjects getSelectedScheduleSubject() {
+        int idx = comboSubjectSchedule.getSelectedIndex();
+
+        if (idx < 0 || idx >= scheduleSubjectOptions.size()) {
+            return null;
+        }
+
+        return scheduleSubjectOptions.get(idx);
+    }
+    
+    private void populateScheduleLecturerCombo() {
+        comboLecturerSchedule.removeAllItems();
+
+        for (Lecturers lecturer : scheduleLecturerOptions) {
+            comboLecturerSchedule.addItem(
+                    lecturer.getCode() + " - " + lecturer.getName()
+            );
+        }
+    }
+    
+    private Lecturers getSelectedScheduleLecturer() {
+        int idx = comboLecturerSchedule.getSelectedIndex();
+
+        if (idx < 0 || idx >= scheduleLecturerOptions.size()) {
+            return null;
+        }
+
+        return scheduleLecturerOptions.get(idx);
+    }
+    
+    private void populateScheduleRoomCombo() {
+        comboRoomSchedule.removeAllItems();
+
+        for (Room room : scheduleRoomOptions) {
+            comboRoomSchedule.addItem(
+                room.getCode() + " - " + room.getLocation()
+            );
+        }
+    }
+    
+    private Room getSelectedScheduleRoom() {
+        int idx = comboRoomSchedule.getSelectedIndex();
+
+        if (idx < 0 || idx >= scheduleRoomOptions.size()) {
+            return null;
+        }
+
+        return scheduleRoomOptions.get(idx);
+    }
+    
+    private void populateScheduleSemesterCombo() {
+        comboSemesterSchedule.removeAllItems();
+
+        for (Semesters semester : scheduleSemesterOptions) {
+            comboSemesterSchedule.addItem(semester.toString());
+        }
+    }
+    
+    private Semesters getSelectedScheduleSemester() {
+        int idx = comboSemesterSchedule.getSelectedIndex();
+
+        if (idx < 0 || idx >= scheduleSemesterOptions.size()) {
+            return null;
+        }
+
+        return scheduleSemesterOptions.get(idx);
+    }
+    
+    private void refreshScheduleDependentCombos() {
+            ProgramOption selectedProgram = getSelectedScheduleProgram();
+
+            scheduleSubjectOptions.clear();
+            scheduleLecturerOptions.clear();
+
+            comboSubjectSchedule.removeAllItems();
+            comboLecturerSchedule.removeAllItems();
+
+            if (selectedProgram == null) {
+                return;
+            }
+
+            int idProgram = selectedProgram.getIdProgram();
+
+            // Filter Subject
+            for (Subjects subject : allScheduleSubjects) {
+                if (subject.getIdProgram() == idProgram) {
+                    scheduleSubjectOptions.add(subject);
+
+                    comboSubjectSchedule.addItem(
+                            subject.getCode() + " - " + subject.getName()
+                    );
+                }
+            }
+
+            // Filter Lecturer
+            for (Lecturers lecturer : allScheduleLecturers) {
+                if (lecturer.getId_program() == idProgram) {
+                    scheduleLecturerOptions.add(lecturer);
+
+                    comboLecturerSchedule.addItem(
+                            lecturer.getCode() + " - " + lecturer.getName()
+                    );
+                }
+            }
+        }
+    
+    private void initScheduleTable() {
+        scheduleTableModel = new DefaultTableModel(
+                new Object[]{
+                    "ID", "Code", "Day", "Start Hour", "End Hour",
+                    "Registration Status", "Quota", "Subject ID", "Program ID",
+                    "Faculty ID", "Lecturer ID", "Room ID", "Semester ID"
+                }, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        tableSchedule.setModel(scheduleTableModel);
+        tableSchedule.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    }
+    
+    private void loadScheduleTable() {
+        try {
+            scheduleOptions = adminViewModel.loadSchedules();
+            scheduleTableModel.setRowCount(0);
+
+            for (Schedules s : scheduleOptions) {
+                scheduleTableModel.addRow(new Object[]{
+                    s.getId_schedule(),
+                    s.getCode(),
+                    s.getDay(),
+                    s.getStart_hour(),
+                    s.getEnd_hour(),
+                    s.getRegistration_status(),
+                    s.getQuota(),
+                    s.getId_subject(),
+                    s.getId_program(),
+                    s.getId_faculty(),
+                    s.getId_lecturer(),
+                    s.getId_room(),
+                    s.getId_semester()
+                });
+            }
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE,
+                    "Failed to load schedule data", ex);
+            showError("Failed to load schedule data: " + ex.getMessage());
+        }
+    }
+    
+    private void selectScheduleFromTable() {
+            int selectedRow = tableSchedule.getSelectedRow();
+
+            if (selectedRow < 0) {
+                return;
+            }
+
+            // Convert row index in case the table uses sorting
+            selectedRow = tableSchedule.convertRowIndexToModel(selectedRow);
+
+            selectedSchedule = scheduleOptions.get(selectedRow);
+
+            txtScheduleID.setText(String.valueOf(selectedSchedule.getId_schedule()));
+            txtScheduleCode.setText(selectedSchedule.getCode());
+            txtStartHour.setText(String.valueOf(selectedSchedule.getStart_hour()));
+            txtEndHour.setText(String.valueOf(selectedSchedule.getEnd_hour()));
+            txtQuota.setText(String.valueOf(selectedSchedule.getQuota()));
+
+            comboDay.setSelectedItem(selectedSchedule.getDay().name());
+            comboStatus.setSelectedItem(
+                    selectedSchedule.getRegistration_status().name()
+            );
+
+            // Select related ComboBox items by their IDs
+            selectScheduleFacultyAndProgram(
+                    selectedSchedule.getId_faculty(),
+                    selectedSchedule.getId_program()
+            );
+
+            selectScheduleSubject(selectedSchedule.getId_subject());
+            selectScheduleLecturer(selectedSchedule.getId_lecturer());
+            selectScheduleRoom(selectedSchedule.getId_room());
+            selectScheduleSemester(selectedSchedule.getId_semester());
+        }
+    
+        private void selectScheduleSubject(int idSubject) {
+            for (int i = 0; i < scheduleSubjectOptions.size(); i++) {
+                if (scheduleSubjectOptions.get(i).getIdSubject() == idSubject) {
+                    comboSubjectSchedule.setSelectedIndex(i);
+                    return;
+                }
+            }
+        }
+
+        private void selectScheduleLecturer(int idLecturer) {
+            for (int i = 0; i < scheduleLecturerOptions.size(); i++) {
+                if (scheduleLecturerOptions.get(i).getId_lecturer() == idLecturer) {
+                    comboLecturerSchedule.setSelectedIndex(i);
+                    return;
+                }
+            }
+        }
+
+        private void selectScheduleRoom(int idRoom) {
+            for (int i = 0; i < scheduleRoomOptions.size(); i++) {
+                if (scheduleRoomOptions.get(i).getIdRoom() == idRoom) {
+                    comboRoomSchedule.setSelectedIndex(i);
+                    return;
+                }
+            }
+        }
+
+        private void selectScheduleSemester(int idSemester) {
+            for (int i = 0; i < scheduleSemesterOptions.size(); i++) {
+                if (scheduleSemesterOptions.get(i).getId_semester() == idSemester) {
+                    comboSemesterSchedule.setSelectedIndex(i);
+                    return;
+                }
+            }
+        }
+    
+        private void selectScheduleFacultyAndProgram(int idFaculty, int idProgram) {
+            for (int i = 0; i < scheduleFacultyOptions.size(); i++) {
+                if (scheduleFacultyOptions.get(i).getIdFaculty() == idFaculty) {
+                    comboFacultySchedule.setSelectedIndex(i);
+                    break;
+                }
+            }
+
+            refreshScheduleProgramCombo();
+
+            for (int i = 0; i < scheduleProgramOptions.size(); i++) {
+                if (scheduleProgramOptions.get(i).getIdProgram() == idProgram) {
+                    comboProgramSchedule.setSelectedIndex(i);
+                    break;
+                }
+            }
+
+            refreshScheduleDependentCombos();
+        }
+        
+        private void addSchedule() {
+        try {
+            FacultyOption faculty = getSelectedScheduleFaculty();
+            ProgramOption program = getSelectedScheduleProgram();
+            Subjects subject = getSelectedScheduleSubject();
+            Lecturers lecturer = getSelectedScheduleLecturer();
+            Room room = getSelectedScheduleRoom();
+            Semesters semester = getSelectedScheduleSemester();
+
+            if (faculty == null || program == null || subject == null
+                    || lecturer == null || room == null || semester == null) {
+                showError("Please complete all schedule selections.");
+                return;
+            }
+
+            String code = txtScheduleCode.getText().trim();
+            int startHour = Integer.parseInt(txtStartHour.getText().trim());
+            int endHour = Integer.parseInt(txtEndHour.getText().trim());
+            int quota = Integer.parseInt(txtQuota.getText().trim());
+
+            Schedules.Day day = Schedules.Day.valueOf(
+                    (String) comboDay.getSelectedItem()
+            );
+
+            Schedules.Registration_Status status
+                    = Schedules.Registration_Status.valueOf(
+                            (String) comboStatus.getSelectedItem()
+                    );
+
+            Schedules schedule = new Schedules(
+                    0,
+                    code,
+                    day,
+                    startHour,
+                    endHour,
+                    status,
+                    quota,
+                    subject.getIdSubject(),
+                    program.getIdProgram(),
+                    faculty.getIdFaculty(),
+                    lecturer.getId_lecturer(),
+                    room.getIdRoom(),
+                    semester.getId_semester()
+            );
+
+            adminViewModel.addSchedule(schedule);
+
+            showInfo("Schedule added successfully.");
+            loadScheduleTable();
+
+        } catch (NumberFormatException ex) {
+            showError("Start hour, end hour, and quota must be valid numbers.");
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Failed to add schedule", ex);
+            showError("Failed to add schedule: " + ex.getMessage());
+        } catch (IllegalArgumentException ex) {
+            showError("Please select valid schedule options.");
+        }
+    }
+        
+        private void updateSchedule() {
+        if (selectedSchedule == null) {
+            showError("Please select a schedule to update.");
+            return;
+        }
+
+        try {
+            FacultyOption faculty = getSelectedScheduleFaculty();
+            ProgramOption program = getSelectedScheduleProgram();
+            Subjects subject = getSelectedScheduleSubject();
+            Lecturers lecturer = getSelectedScheduleLecturer();
+            Room room = getSelectedScheduleRoom();
+            Semesters semester = getSelectedScheduleSemester();
+
+            if (faculty == null || program == null || subject == null
+                    || lecturer == null || room == null || semester == null) {
+                showError("Please complete all schedule selections.");
+                return;
+            }
+
+            String code = txtScheduleCode.getText().trim();
+            int startHour = Integer.parseInt(txtStartHour.getText().trim());
+            int endHour = Integer.parseInt(txtEndHour.getText().trim());
+            int quota = Integer.parseInt(txtQuota.getText().trim());
+
+            Schedules.Day day = Schedules.Day.valueOf(
+                    (String) comboDay.getSelectedItem()
+            );
+
+            Schedules.Registration_Status status
+                    = Schedules.Registration_Status.valueOf(
+                            (String) comboStatus.getSelectedItem()
+                    );
+
+            Schedules schedule = new Schedules(
+                    selectedSchedule.getId_schedule(),
+                    code,
+                    day,
+                    startHour,
+                    endHour,
+                    status,
+                    quota,
+                    subject.getIdSubject(),
+                    program.getIdProgram(),
+                    faculty.getIdFaculty(),
+                    lecturer.getId_lecturer(),
+                    room.getIdRoom(),
+                    semester.getId_semester()
+            );
+
+            adminViewModel.updateSchedule(schedule);
+
+            showInfo("Schedule updated successfully.");
+            loadScheduleTable();
+
+            selectedSchedule = null;
+
+        } catch (NumberFormatException ex) {
+            showError("Start hour, end hour, and quota must be valid numbers.");
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Failed to update schedule", ex);
+            showError("Failed to update schedule: " + ex.getMessage());
+        } catch (IllegalArgumentException ex) {
+            showError("Please select valid schedule options.");
+        }
+    }
+        
+        private void deleteSchedule() {
+            if (selectedSchedule == null) {
+                showError("Please select a schedule to delete.");
+                return;
+            }
+
+            int confirm = JOptionPane.showConfirmDialog(
+                    this,
+                    "Are you sure you want to delete this schedule?",
+                    "Confirm Delete",
+                    JOptionPane.YES_NO_OPTION
+            );
+
+            if (confirm != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            try {
+                adminViewModel.deleteSchedule(selectedSchedule.getId_schedule());
+
+                showInfo("Schedule deleted successfully.");
+
+                clearScheduleForm();
+                loadScheduleTable();
+
+            } catch (SQLException ex) {
+                logger.log(java.util.logging.Level.SEVERE,
+                        "Failed to delete schedule", ex);
+                showError("Failed to delete schedule: " + ex.getMessage());
+            }
+        }
+        
+        private void clearScheduleForm() {
+            selectedSchedule = null;
+
+            txtScheduleID.setText("");
+            txtScheduleCode.setText("");
+            txtStartHour.setText("");
+            txtEndHour.setText("");
+            txtQuota.setText("");
+
+            if (comboFacultySchedule.getItemCount() > 0) {
+                comboFacultySchedule.setSelectedIndex(0);
+            }
+
+            if (comboDay.getItemCount() > 0) {
+                comboDay.setSelectedIndex(0);
+            }
+
+            if (comboStatus.getItemCount() > 0) {
+                comboStatus.setSelectedIndex(0);
+            }
+
+            if (comboProgramSchedule.getItemCount() > 0) {
+                comboProgramSchedule.setSelectedIndex(0);
+            }
+
+            refreshScheduleDependentCombos();
+
+            if (comboSubjectSchedule.getItemCount() > 0) {
+                comboSubjectSchedule.setSelectedIndex(0);
+            }
+
+            if (comboLecturerSchedule.getItemCount() > 0) {
+                comboLecturerSchedule.setSelectedIndex(0);
+            }
+
+            if (comboRoomSchedule.getItemCount() > 0) {
+                comboRoomSchedule.setSelectedIndex(0);
+            }
+
+            if (comboSemesterSchedule.getItemCount() > 0) {
+                comboSemesterSchedule.setSelectedIndex(0);
+            }
+
+            tableSchedule.clearSelection();
+        }
     /**
      * @param args the command line arguments
      */
@@ -1371,25 +2210,52 @@ public class AdminView extends javax.swing.JFrame {
     private javax.swing.JTable TableRoom1;
     private javax.swing.JButton btnAddLecturer;
     private javax.swing.JButton btnAddRoom;
+    private javax.swing.JButton btnAddSchedule;
     private javax.swing.JButton btnAddStudent;
     private javax.swing.JButton btnClearLecturer;
     private javax.swing.JButton btnClearRoom;
+    private javax.swing.JButton btnClearSchedule;
     private javax.swing.JButton btnClearStudent;
     private javax.swing.JButton btnDeleteLecturer;
     private javax.swing.JButton btnDeleteRoom;
+    private javax.swing.JButton btnDeleteSchedule;
     private javax.swing.JButton btnDeleteStudent;
     private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnUpdateLecturer;
     private javax.swing.JButton btnUpdateRoom;
+    private javax.swing.JButton btnUpdateSchedule;
     private javax.swing.JButton btnUpdateStudent;
+    private javax.swing.JComboBox<String> comboDay;
+    private javax.swing.JComboBox<String> comboFacultySchedule;
+    private javax.swing.JComboBox<String> comboLecturerSchedule;
+    private javax.swing.JComboBox<String> comboProgramSchedule;
+    private javax.swing.JComboBox<String> comboRoomSchedule;
+    private javax.swing.JComboBox<String> comboSemesterSchedule;
+    private javax.swing.JComboBox<String> comboStatus;
+    private javax.swing.JComboBox<String> comboSubjectSchedule;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
+    private javax.swing.JLabel jLabel12;
+    private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
+    private javax.swing.JLabel jLabel15;
+    private javax.swing.JLabel jLabel16;
+    private javax.swing.JLabel jLabel17;
+    private javax.swing.JLabel jLabel18;
+    private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel20;
+    private javax.swing.JLabel jLabel21;
+    private javax.swing.JLabel jLabel22;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JScrollPane jScrollPane4;
@@ -1417,15 +2283,21 @@ public class AdminView extends javax.swing.JFrame {
     private javax.swing.JPanel panelStudents;
     private javax.swing.JPanel panelSubjects;
     private javax.swing.JTabbedPane tabAdmin;
+    private javax.swing.JTable tableSchedule;
+    private javax.swing.JTextField txtEndHour;
     private javax.swing.JTextField txtIdLecturer;
     private javax.swing.JTextField txtIdRoom;
     private javax.swing.JTextField txtIdStudent;
     private javax.swing.JTextField txtLecturerCode;
     private javax.swing.JTextField txtLecturerName;
     private javax.swing.JTextField txtPasswordLecturer;
+    private javax.swing.JTextField txtQuota;
     private javax.swing.JTextField txtRoomCapacity;
     private javax.swing.JTextField txtRoomCode;
     private javax.swing.JTextField txtRoomLocation;
+    private javax.swing.JTextField txtScheduleCode;
+    private javax.swing.JTextField txtScheduleID;
+    private javax.swing.JTextField txtStartHour;
     private javax.swing.JTextField txtStudentName;
     private javax.swing.JTextField txtStudentNumber;
     private javax.swing.JTextField txtStudentPassword;

@@ -24,11 +24,11 @@ public class Schedules {
     private int id_room;
     private int id_semester;
 
-    public enum Day {
+    public static enum Day {
         Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday
     }
 
-    public enum Registration_Status {
+    public static enum Registration_Status {
         Open, Closed
     }
     

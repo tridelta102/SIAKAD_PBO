@@ -6,7 +6,7 @@ import siakad.view.*;
 public class main {
     public static void main(String[] args) {
 //        SwingUtilities.invokeLater(() -> new LoginView().setVisible(true));
-        SwingUtilities.invokeLater(() -> new LecturerView().setVisible(true));
+        SwingUtilities.invokeLater(() -> new AdminView().setVisible(true));
     }
 
 }

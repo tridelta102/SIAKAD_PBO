@@ -10,11 +10,19 @@ import siakad.auth.PasswordUtil;
 import siakad.auth.Session;
 import siakad.dao.AdminDAO;
 import siakad.dao.LecturerDAO;
+import siakad.dao.RoomDAO;
+import siakad.dao.ScheduleDAO;
+import siakad.dao.SemesterDAO;
 import siakad.dao.StudentDAO;
+import siakad.dao.SubjectDAO;
 import siakad.dao.UserDAO;
 import siakad.db.DatabaseConnection;
 import siakad.model.Lecturers;
+import siakad.model.Room;
+import siakad.model.Schedules;
+import siakad.model.Semesters;
 import siakad.model.Students;
+import siakad.model.Subjects;
 import siakad.model.Users;
 import siakad.model.admin;
 
@@ -88,6 +96,10 @@ public class AdminViewModel {
     private final LecturerDAO lecturerDAO;
     private final AdminDAO adminDAO;
     private final UserDAO userDAO;
+    private final SubjectDAO subjectDAO;
+    private final RoomDAO roomDAO;
+    private final SemesterDAO semesterDAO;
+    private final ScheduleDAO scheduleDAO;
 
     private List<Students> students;
     private List<Lecturers> lecturers;
@@ -100,7 +112,11 @@ public class AdminViewModel {
         this.lecturerDAO = new LecturerDAO();
         this.adminDAO = new AdminDAO();
         this.userDAO = new UserDAO();
-
+        this.subjectDAO = new SubjectDAO();
+        this.roomDAO = new RoomDAO();
+        this.semesterDAO = new SemesterDAO();
+        this.scheduleDAO = new ScheduleDAO();
+        
         this.students = new ArrayList<>();
         this.lecturers = new ArrayList<>();
         this.admins = new ArrayList<>();
@@ -330,5 +346,37 @@ public class AdminViewModel {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(fieldName + " tidak boleh kosong.");
         }
+    }
+    
+    public List<Subjects> loadScheduleSubjects() {
+        return subjectDAO.load();
+    }
+    
+    public List<Lecturers> loadScheduleLecturers() throws SQLException {
+        return lecturerDAO.load();
+    }
+    
+    public List<Room> loadScheduleRooms() {
+        return roomDAO.load();
+    }
+    
+    public List<Semesters> loadScheduleSemesters() throws SQLException {
+        return semesterDAO.load();
+    }
+    
+    public int addSchedule(Schedules schedule) throws SQLException {
+        return scheduleDAO.add(schedule);
+    }
+
+    public List<Schedules> loadSchedules() throws SQLException {
+        return scheduleDAO.load();
+    }
+
+    public void updateSchedule(Schedules schedule) throws SQLException {
+        scheduleDAO.update(schedule);
+    }
+
+    public void deleteSchedule(int idSchedule) throws SQLException {
+        scheduleDAO.delete(idSchedule);
     }
 }

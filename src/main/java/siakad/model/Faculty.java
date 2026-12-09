@@ -1,13 +1,32 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package siakad.model;
 
-/**
- *
- * @author ACER
- */
 public class Faculty {
-    
+    private int idFaculty;
+    private String code;
+    private String name;
+
+    // Constructor with all fields
+    public Faculty(int idFaculty, String code, String name) {
+        this.idFaculty = idFaculty;
+        this.code = code;
+        this.name = name;
+    }
+
+    // Constructor without ID (for adding new data)
+    public Faculty(String code, String name) {
+        this.code = code;
+        this.name = name;
+    }
+
+    public int getIdFaculty() {
+        return idFaculty;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public String getName() {
+        return name;
+    }
 }

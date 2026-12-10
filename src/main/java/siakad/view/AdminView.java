@@ -7,16 +7,8 @@ package siakad.view;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.GroupLayout;
-import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.LayoutStyle;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import siakad.auth.Session;
@@ -24,7 +16,6 @@ import siakad.model.Lecturers;
 import siakad.model.Room;
 import siakad.model.Students;
 import siakad.model.Users;
-import siakad.model.admin;
 import siakad.model.Schedules;
 import siakad.model.Semesters;
 import siakad.model.Subjects;
@@ -44,7 +35,6 @@ public class AdminView extends javax.swing.JFrame {
 
     private DefaultTableModel studentTableModel;
     private DefaultTableModel lecturerTableModel;
-    private DefaultTableModel adminTableModel;
     private DefaultTableModel scheduleTableModel;
     private List<Schedules> scheduleOptions = new ArrayList<>();
     private Schedules selectedSchedule;
@@ -63,22 +53,8 @@ public class AdminView extends javax.swing.JFrame {
 
     private Students selectedStudent;
     private Lecturers selectedLecturer;
-    private admin selectedAdmin;
 
     private boolean updatingCombos = false;
-
-    // Manage Admins tab components (built programmatically to keep AdminView.form intact)
-    private JPanel panelAdmins;
-    private JTable tableAdmin;
-    private JLabel lblTotalAdmins;
-    private JTextField txtIdAdmin;
-    private JTextField txtAdminCode;
-    private JTextField txtAdminName;
-    private JTextField txtAdminPassword;
-    private JButton btnAddAdmin;
-    private JButton btnUpdateAdmin;
-    private JButton btnDeleteAdmin;
-    private JButton btnClearAdmin;
 
     /**
      * Creates new form AdminView
@@ -1169,7 +1145,6 @@ public class AdminView extends javax.swing.JFrame {
         initLecturerTable();
         initScheduleTable();
         loadScheduleTable();
-        buildManageAdminsTab();
 
         btnClearStudent.addActionListener(e -> clearStudentForm());
         btnClearLecturer.addActionListener(e -> clearLecturerForm());
@@ -1242,134 +1217,6 @@ public class AdminView extends javax.swing.JFrame {
         });
     }
 
-    private void buildManageAdminsTab() {
-        panelAdmins = new JPanel();
-        JLabel lblTitle = new JLabel("Manage Admins");
-        tableAdmin = new JTable();
-        JScrollPane scrollAdmin = new JScrollPane(tableAdmin);
-        lblTotalAdmins = new JLabel("Total Admins: -");
-
-        JLabel lblAdminId = new JLabel("Admin ID");
-        txtIdAdmin = new JTextField();
-        txtIdAdmin.setEditable(false);
-
-        JLabel lblAdminCode = new JLabel("Admin Code");
-        txtAdminCode = new JTextField();
-
-        JLabel lblAdminName = new JLabel("Name");
-        txtAdminName = new JTextField();
-
-        JLabel lblAdminPassword = new JLabel("Password");
-        txtAdminPassword = new JTextField();
-        txtAdminPassword.setToolTipText("Wajib diisi saat Add; isi saat Update jika ingin mengubah password");
-
-        btnAddAdmin = new JButton("Add");
-        btnUpdateAdmin = new JButton("Update");
-        btnDeleteAdmin = new JButton("Delete");
-        btnClearAdmin = new JButton("Clear");
-
-        btnAddAdmin.addActionListener(e -> handleAddAdmin());
-        btnUpdateAdmin.addActionListener(e -> handleUpdateAdmin());
-        btnDeleteAdmin.addActionListener(e -> handleDeleteAdmin());
-        btnClearAdmin.addActionListener(e -> clearAdminForm());
-
-        adminTableModel = new DefaultTableModel(
-                new String[]{"ID", "Code", "Name"}, 0
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        tableAdmin.setModel(adminTableModel);
-        tableAdmin.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tableAdmin.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                int row = tableAdmin.getSelectedRow();
-                if (row >= 0 && row < adminViewModel.getAdmins().size()) {
-                    populateAdminForm(adminViewModel.getAdmins().get(row));
-                }
-            }
-        });
-
-        GroupLayout layout = new GroupLayout(panelAdmins);
-        panelAdmins.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                            .addComponent(scrollAdmin, GroupLayout.PREFERRED_SIZE, 570, GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblTotalAdmins))
-                        .addGap(36, 36, 36)
-                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                            .addComponent(txtIdAdmin)
-                            .addComponent(txtAdminCode)
-                            .addComponent(txtAdminName)
-                            .addComponent(txtAdminPassword)
-                            .addGroup(GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING)
-                                    .addGroup(GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                                            .addComponent(lblAdminId)
-                                            .addComponent(lblAdminCode)
-                                            .addComponent(lblAdminName)
-                                            .addComponent(lblAdminPassword))
-                                        .addGap(0, 0, Short.MAX_VALUE))
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addGap(0, 276, Short.MAX_VALUE)
-                                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING)
-                                            .addComponent(btnDeleteAdmin, GroupLayout.PREFERRED_SIZE, 143, GroupLayout.PREFERRED_SIZE)
-                                            .addComponent(btnAddAdmin, GroupLayout.PREFERRED_SIZE, 143, GroupLayout.PREFERRED_SIZE))))
-                                .addGap(18, 18, 18)
-                                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(btnUpdateAdmin, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(btnClearAdmin, GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE))))))
-                .addContainerGap())
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGroup(GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addComponent(lblTitle)
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblAdminId)
-                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtIdAdmin, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(lblAdminCode)
-                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtAdminCode, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(lblAdminName)
-                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtAdminName, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(lblAdminPassword)
-                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtAdminPassword, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addGap(83, 83, 83)
-                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnAddAdmin, GroupLayout.PREFERRED_SIZE, 35, GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnUpdateAdmin, GroupLayout.PREFERRED_SIZE, 35, GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING, false)
-                            .addComponent(btnClearAdmin, GroupLayout.DEFAULT_SIZE, 35, Short.MAX_VALUE)
-                            .addComponent(btnDeleteAdmin, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(scrollAdmin, GroupLayout.PREFERRED_SIZE, 405, GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lblTotalAdmins)))
-                .addContainerGap(GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
-        tabAdmin.addTab("Manage Admins", panelAdmins);
-    }
-
     private void loadAllUserData() {
         try {
             facultyOptions = adminViewModel.loadFaculties();
@@ -1393,7 +1240,6 @@ public class AdminView extends javax.swing.JFrame {
             populateScheduleSemesterCombo();
             loadStudentTable();
             loadLecturerTable();
-            loadAdminTable();
             loadScheduleTable();
         } catch (SQLException ex) {
             logger.log(java.util.logging.Level.SEVERE, "Gagal memuat data awal AdminView", ex);
@@ -1549,105 +1395,6 @@ public class AdminView extends javax.swing.JFrame {
         }
     }
 
-    private void loadAdminTable() throws SQLException {
-        List<admin> list = adminViewModel.loadAdmins();
-        adminTableModel.setRowCount(0);
-        for (admin a : list) {
-            adminTableModel.addRow(new Object[]{
-                a.getId_admin(),
-                a.getCode(),
-                a.getName()
-            });
-        }
-        lblTotalAdmins.setText("Total Admins: " + list.size());
-    }
-
-    private void populateAdminForm(admin a) {
-        selectedAdmin = a;
-        txtIdAdmin.setText(String.valueOf(a.getId_admin()));
-        txtAdminCode.setText(a.getCode());
-        txtAdminName.setText(a.getName());
-        txtAdminPassword.setText("");
-    }
-
-    private void clearAdminForm() {
-        selectedAdmin = null;
-        tableAdmin.clearSelection();
-        txtIdAdmin.setText("");
-        txtAdminCode.setText("");
-        txtAdminName.setText("");
-        txtAdminPassword.setText("");
-    }
-
-    private void handleAddAdmin() {
-        try {
-            adminViewModel.addAdmin(
-                    txtAdminCode.getText(),
-                    txtAdminName.getText(),
-                    txtAdminPassword.getText()
-            );
-            loadAdminTable();
-            clearAdminForm();
-            showInfo("Data admin berhasil ditambahkan.");
-        } catch (IllegalArgumentException ex) {
-            showWarning(ex.getMessage());
-        } catch (SQLException ex) {
-            logger.log(java.util.logging.Level.SEVERE, "Gagal menambah admin", ex);
-            showError("Gagal menambah admin: " + ex.getMessage());
-        }
-    }
-
-    private void handleUpdateAdmin() {
-        if (selectedAdmin == null) {
-            showWarning("Pilih data admin pada tabel terlebih dahulu.");
-            return;
-        }
-        try {
-            adminViewModel.updateAdmin(
-                    selectedAdmin.getId_admin(),
-                    selectedAdmin.getId_user(),
-                    txtAdminCode.getText(),
-                    txtAdminName.getText(),
-                    txtAdminPassword.getText()
-            );
-            loadAdminTable();
-            clearAdminForm();
-            showInfo("Data admin berhasil diperbarui.");
-        } catch (IllegalArgumentException ex) {
-            showWarning(ex.getMessage());
-        } catch (SQLException ex) {
-            logger.log(java.util.logging.Level.SEVERE, "Gagal mengubah admin", ex);
-            showError("Gagal memperbarui admin: " + ex.getMessage());
-        }
-    }
-
-    private void handleDeleteAdmin() {
-        if (selectedAdmin == null) {
-            showWarning("Pilih data admin yang ingin dihapus.");
-            return;
-        }
-        int confirm = JOptionPane.showConfirmDialog(
-                this,
-                "Hapus admin " + selectedAdmin.getName() + " (" + selectedAdmin.getCode() + ")?",
-                "Konfirmasi Hapus",
-                JOptionPane.YES_NO_OPTION
-        );
-        if (confirm != JOptionPane.YES_OPTION) {
-            return;
-        }
-        try {
-            adminViewModel.deleteAdmin(selectedAdmin.getId_admin());
-            loadAdminTable();
-            clearAdminForm();
-            showInfo("Data admin berhasil dihapus.");
-        } catch (IllegalArgumentException ex) {
-            showWarning(ex.getMessage());
-        } catch (SQLException ex) {
-            logger.log(java.util.logging.Level.SEVERE, "Gagal menghapus admin", ex);
-            showError("Gagal menghapus admin: " + ex.getMessage());
-        }
-    }
-    
     private void showInfo(String message) {
         JOptionPane.showMessageDialog(this, message, "Informasi", JOptionPane.INFORMATION_MESSAGE);
     }

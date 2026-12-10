@@ -18,6 +18,7 @@ public class EnrollmentDAO {
     public static final int ENROLL_FULL = -1;
     public static final int ENROLL_CLOSED = -2;
     public static final int ENROLL_NOT_FOUND = -3;
+    int idSemester;
     
     
     public int enroll(int idStudent, int idSchedule)
@@ -67,7 +68,7 @@ public class EnrollmentDAO {
     public int enrollIfAvailable(int idStudent, int idSchedule)
             throws SQLException {
 
-        String checkSchedule = "SELECT quota, registration_status "
+        String checkSchedule = "SELECT quota, registration_status, id_semester "
                 + "FROM Schedules "
                 + "WHERE id_schedule = ? FOR UPDATE";
 
@@ -78,7 +79,8 @@ public class EnrollmentDAO {
                 + "FROM Enrollments WHERE id_schedule = ?";
 
         String insert = "INSERT INTO Enrollments "
-                + "(id_student, id_schedule) VALUES (?, ?)";
+                + "(id_student, id_schedule, id_card) "
+                + "VALUES (?, ?, ?)";
 
         try (Connection conn = DatabaseConnection.getConnection()) {
             conn.setAutoCommit(false);
@@ -99,6 +101,7 @@ public class EnrollmentDAO {
 
                         quota = rs.getInt("quota");
                         status = rs.getString("registration_status");
+                        idSemester = rs.getInt("id_semester");
                     }
                 }
 
@@ -137,12 +140,44 @@ public class EnrollmentDAO {
                     return ENROLL_FULL;
                 }
 
+                String createCard = "INSERT INTO Student_Cards "
+                        + "(id_student, id_semester) "
+                        + "VALUES (?, ?) "
+                        + "ON DUPLICATE KEY UPDATE "
+                        + "id_card = LAST_INSERT_ID(id_card)";
+
+                try (PreparedStatement ps = conn.prepareStatement(createCard)) {
+                    ps.setInt(1, idStudent);
+                    ps.setInt(2, idSemester);
+                    ps.executeUpdate();
+                }
+
+                int idCard;
+
+                String findCard = "SELECT id_card FROM Student_Cards "
+                        + "WHERE id_student = ? AND id_semester = ?";
+
+                try (PreparedStatement ps = conn.prepareStatement(findCard)) {
+                    ps.setInt(1, idStudent);
+                    ps.setInt(2, idSemester);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) {
+                            throw new SQLException("Failed to retrieve Student Card");
+                        }
+
+                        idCard = rs.getInt("id_card");
+                    }
+                }
+                
                 // Daftarkan mahasiswa.
                 try (PreparedStatement ps = conn.prepareStatement(insert)) {
                     ps.setInt(1, idStudent);
                     ps.setInt(2, idSchedule);
+                    ps.setInt(3, idCard);
                     ps.executeUpdate();
                 }
+                
 
                 conn.commit();
                 return ENROLL_SUCCESS;

@@ -220,7 +220,7 @@ public class AdminViewModel {
 
         String cleanNumber = number.trim();
         if (userDAO.existsByUsername(cleanNumber)) {
-            throw new IllegalArgumentException("Username / NIM '" + cleanNumber + "' sudah digunakan.");
+            throw new IllegalArgumentException("Username / NIM '" + cleanNumber + "' is already in use.");
         }
 
         String hash = PasswordUtil.hash(rawPassword);
@@ -269,7 +269,7 @@ public class AdminViewModel {
 
         String cleanCode = code.trim();
         if (userDAO.existsByUsername(cleanCode)) {
-            throw new IllegalArgumentException("Username / Code '" + cleanCode + "' sudah digunakan.");
+            throw new IllegalArgumentException("Username / Code '" + cleanCode + "' is already in use.");
         }
 
         String hash = PasswordUtil.hash(rawPassword);
@@ -313,7 +313,7 @@ public class AdminViewModel {
 
         String cleanCode = code.trim();
         if (userDAO.existsByUsername(cleanCode)) {
-            throw new IllegalArgumentException("Username / Code '" + cleanCode + "' sudah digunakan.");
+            throw new IllegalArgumentException("Username / Code '" + cleanCode + "' is already in use.");
         }
 
         String hash = PasswordUtil.hash(rawPassword);
@@ -337,20 +337,20 @@ public class AdminViewModel {
     public void deleteAdmin(int idAdmin) throws SQLException {
         Users current = Session.getCurrentUsers();
         if (current instanceof admin currentAdmin && currentAdmin.getId_admin() == idAdmin) {
-            throw new IllegalArgumentException("Tidak dapat menghapus akun admin yang sedang login.");
+            throw new IllegalArgumentException("Cannot delete the currently logged-in admin account.");
         }
         adminDAO.delete(idAdmin);
     }
 
     public void updateUserPassword(int idUser, String newRawPassword) throws SQLException {
-        validateRequired(newRawPassword, "Password baru");
+        validateRequired(newRawPassword, "New Password");
         String hash = PasswordUtil.hash(newRawPassword);
         userDAO.updatePassword(idUser, hash);
     }
 
     private void validateRequired(String value, String fieldName) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(fieldName + " tidak boleh kosong.");
+            throw new IllegalArgumentException(fieldName + " cannot be empty.");
         }
     }
     

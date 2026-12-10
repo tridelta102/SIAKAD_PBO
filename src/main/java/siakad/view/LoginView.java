@@ -130,8 +130,8 @@ public class LoginView extends javax.swing.JFrame {
         if (username.isEmpty() || password.isEmpty()) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Username dan password tidak boleh kosong.",
-                    "Login Gagal",
+                    "Username and password cannot be empty.",
+                    "Login Failed",
                     JOptionPane.WARNING_MESSAGE
             );
             return;
@@ -142,8 +142,8 @@ public class LoginView extends javax.swing.JFrame {
             if (user == null) {
                 JOptionPane.showMessageDialog(
                         this,
-                        "Username atau password salah.",
-                        "Login Gagal",
+                        "Invalid username or password, or account not found.",
+                        "Login Failed",
                         JOptionPane.ERROR_MESSAGE
                 );
                 txtPassword.setText("");
@@ -165,8 +165,8 @@ public class LoginView extends javax.swing.JFrame {
                 Session.Logout();
                 JOptionPane.showMessageDialog(
                         this,
-                        "Role pengguna tidak dikenali: " + role,
-                        "Login Gagal",
+                        "Unrecognized user role: " + role,
+                        "Login Failed",
                         JOptionPane.ERROR_MESSAGE
                 );
                 return;
@@ -174,10 +174,10 @@ public class LoginView extends javax.swing.JFrame {
 
             this.dispose();
         } catch (SQLException ex) {
-            logger.log(java.util.logging.Level.SEVERE, "Database error saat login", ex);
+            logger.log(java.util.logging.Level.SEVERE, "Database error during login", ex);
             JOptionPane.showMessageDialog(
                     this,
-                    "Terjadi kesalahan koneksi database: " + ex.getMessage(),
+                    "Database connection error: " + ex.getMessage(),
                     "Error",
                     JOptionPane.ERROR_MESSAGE
             );

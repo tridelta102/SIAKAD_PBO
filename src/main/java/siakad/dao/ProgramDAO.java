@@ -68,4 +68,25 @@ public class ProgramDAO {
             return false;
         }
     }
+    
+    public List<Programs> loadByFaculty(int idFaculty) {
+        List<Programs> list = new ArrayList<>();
+        String sql = "SELECT * FROM Programs WHERE id_faculty = ?";
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idFaculty);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new Programs(
+                            rs.getInt("id_program"),
+                            rs.getString("code"),
+                            rs.getString("name"),
+                            rs.getInt("id_faculty")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
 }

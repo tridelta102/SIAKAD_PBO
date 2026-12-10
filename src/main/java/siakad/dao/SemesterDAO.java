@@ -23,7 +23,7 @@ public class SemesterDAO {
         }
     }
 
-    public List<Semesters> load() throws SQLException {
+    public List<Semesters> load() {
         List<Semesters> list = new ArrayList<>();
         String sql = "SELECT * FROM Semesters";
         try (Connection conn = DatabaseConnection.getConnection();

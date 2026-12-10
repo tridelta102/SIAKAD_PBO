@@ -37,4 +37,8 @@ public class Room {
         return capacity;
     }
     
+    @Override
+    public String toString() {
+        return code;   // dipakai combobox (misalnya di form Jadwal)
+    }
 }

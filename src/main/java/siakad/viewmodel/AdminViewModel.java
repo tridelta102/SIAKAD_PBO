@@ -419,6 +419,10 @@ public class AdminViewModel {
     public boolean deleteProgram(int idProgram) {
         return programDAO.delete(idProgram);
     }
+    
+    public List<Programs> loadProgramByFaculty(int idFaculty) {
+        return programDAO.loadByFaculty(idFaculty);
+    }
 
     // ==================== ROOMS CRUD ====================
     public boolean addRoom(Room room) {
@@ -442,7 +446,7 @@ public class AdminViewModel {
         return semesterDAO.add(semester);
     }
 
-    public List<Semesters> loadSemester() throws SQLException {
+    public List<Semesters> loadSemester(){
         return semesterDAO.load();
     }
 

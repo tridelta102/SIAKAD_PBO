@@ -404,24 +404,18 @@ public class LecturerView extends javax.swing.JFrame {
     }
     
     private void loadSemesterComboBox() {
-        try {
-            semesterList = semesterDAO.load();
+        semesterList = semesterDAO.load();
 
-            comboPeriod.removeAllItems();
+        comboPeriod.removeAllItems();
+        for (Semesters semester : semesterList) {
+            comboPeriod.addItem(semester.toString());
+        }
 
-            for (Semesters semester : semesterList) {
-                comboPeriod.addItem(semester.toString());
-            }
-
-            if (!semesterList.isEmpty()) {
-                comboPeriod.setSelectedIndex(0);
-            }
-
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Failed to load semesters: " + ex.getMessage()
-            );
+        if (!semesterList.isEmpty()) {
+            comboPeriod.setSelectedIndex(0);
+        }
+        if (semesterList.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No semester data found");
         }
     }
     

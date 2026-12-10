@@ -12,7 +12,9 @@ import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import siakad.auth.Session;
+import siakad.model.Faculty;
 import siakad.model.Lecturers;
+import siakad.model.Programs;
 import siakad.model.Room;
 import siakad.model.Students;
 import siakad.model.Users;
@@ -49,7 +51,13 @@ public class AdminView extends javax.swing.JFrame {
     private List<Lecturers> allScheduleLecturers = new ArrayList<>();
     private List<Lecturers> scheduleLecturerOptions = new ArrayList<>();
     private List<Room> scheduleRoomOptions = new ArrayList<>();
+    private List<Room> roomList = new ArrayList<>();
     private List<Semesters> scheduleSemesterOptions = new ArrayList<>();
+    private List<Faculty> facultyList = new ArrayList<>();
+    private List<Subjects> subjectList = new ArrayList<>();
+    private List<ProgramOption> subjectProgramOptions = new ArrayList<>();
+    private List<Programs> programList = new ArrayList<>();
+    private List<Semesters> semesterList = new ArrayList<>();
 
     private Students selectedStudent;
     private Lecturers selectedLecturer;
@@ -63,6 +71,11 @@ public class AdminView extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
         initUserManagement();
+        setupRoom();
+        setupProgram();
+        setupFaculty();
+        setupSubject();
+        setupSemester();
     }
 
     /**
@@ -121,8 +134,6 @@ public class AdminView extends javax.swing.JFrame {
         btnClearLecturer = new javax.swing.JButton();
         lblPassword = new javax.swing.JLabel();
         txtPasswordLecturer = new javax.swing.JTextField();
-        panelSubjects = new javax.swing.JPanel();
-        panelProgramsFaculty = new javax.swing.JPanel();
         panelSchedules = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tableSchedule = new javax.swing.JTable();
@@ -161,7 +172,7 @@ public class AdminView extends javax.swing.JFrame {
         jScrollPane2 = new javax.swing.JScrollPane();
         TableRoom = new javax.swing.JTable();
         jLabel2 = new javax.swing.JLabel();
-        lblRoom = new javax.swing.JLabel();
+        lblTotalRoom = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         txtIdRoom = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
@@ -174,6 +185,75 @@ public class AdminView extends javax.swing.JFrame {
         btnUpdateRoom = new javax.swing.JButton();
         btnDeleteRoom = new javax.swing.JButton();
         btnClearRoom = new javax.swing.JButton();
+        panelProgramsFaculty = new javax.swing.JPanel();
+        jLabel23 = new javax.swing.JLabel();
+        jScrollPane5 = new javax.swing.JScrollPane();
+        tblFaculty = new javax.swing.JTable();
+        jLabel24 = new javax.swing.JLabel();
+        jScrollPane6 = new javax.swing.JScrollPane();
+        tblProgram = new javax.swing.JTable();
+        jLabel25 = new javax.swing.JLabel();
+        txtFacultyID = new javax.swing.JTextField();
+        jLabel26 = new javax.swing.JLabel();
+        txtFacultyCode = new javax.swing.JTextField();
+        jLabel27 = new javax.swing.JLabel();
+        txtFacultyName = new javax.swing.JTextField();
+        btnAddFaculty = new javax.swing.JButton();
+        btnDeleteFaculty = new javax.swing.JButton();
+        btnUpdateFaculty = new javax.swing.JButton();
+        btnClearFaculty = new javax.swing.JButton();
+        jLabel28 = new javax.swing.JLabel();
+        txtProgramID = new javax.swing.JTextField();
+        jLabel29 = new javax.swing.JLabel();
+        txtProgramCode = new javax.swing.JTextField();
+        jLabel30 = new javax.swing.JLabel();
+        txtProgramName = new javax.swing.JTextField();
+        btnAddProgram = new javax.swing.JButton();
+        btnDeleteProgram = new javax.swing.JButton();
+        btnUpdateProgram = new javax.swing.JButton();
+        btnClearProgram = new javax.swing.JButton();
+        lblTotalFaculty = new javax.swing.JLabel();
+        lblTotalProgram = new javax.swing.JLabel();
+        panelSubjects = new javax.swing.JPanel();
+        jLabel31 = new javax.swing.JLabel();
+        jScrollPane7 = new javax.swing.JScrollPane();
+        tblSubject = new javax.swing.JTable();
+        jLabel32 = new javax.swing.JLabel();
+        txtSubjectID = new javax.swing.JTextField();
+        jLabel33 = new javax.swing.JLabel();
+        txtSubjectCode = new javax.swing.JTextField();
+        jLabel34 = new javax.swing.JLabel();
+        txtSubjectName = new javax.swing.JTextField();
+        jLabel35 = new javax.swing.JLabel();
+        txtSubjectCredit = new javax.swing.JTextField();
+        jLabel36 = new javax.swing.JLabel();
+        ComboProgramSubject = new javax.swing.JComboBox<>();
+        btnAddSubject = new javax.swing.JButton();
+        btnDeleteSubject = new javax.swing.JButton();
+        btnUpdateSubject = new javax.swing.JButton();
+        btnClearSubject = new javax.swing.JButton();
+        jLabel37 = new javax.swing.JLabel();
+        ComboFacultySubject = new javax.swing.JComboBox<>();
+        lblTotalSubject = new javax.swing.JLabel();
+        panelSemester = new javax.swing.JPanel();
+        jLabel38 = new javax.swing.JLabel();
+        jScrollPane8 = new javax.swing.JScrollPane();
+        tblSemester = new javax.swing.JTable();
+        jLabel39 = new javax.swing.JLabel();
+        txtSemesterID = new javax.swing.JTextField();
+        jLabel40 = new javax.swing.JLabel();
+        txtAcademicYear = new javax.swing.JTextField();
+        jLabel41 = new javax.swing.JLabel();
+        ComboAcademicTerm = new javax.swing.JComboBox<>();
+        jLabel42 = new javax.swing.JLabel();
+        jLabel43 = new javax.swing.JLabel();
+        txtStartDate = new javax.swing.JTextField();
+        txtEndDate = new javax.swing.JTextField();
+        btnAddSemester = new javax.swing.JButton();
+        btnUpdateSemester = new javax.swing.JButton();
+        btnDeleteSemester = new javax.swing.JButton();
+        btnClearSemester = new javax.swing.JButton();
+        lblTotalSemester = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -207,6 +287,7 @@ public class AdminView extends javax.swing.JFrame {
 
         lblStudentID.setText("Student ID");
 
+        txtIdStudent.setEditable(false);
         txtIdStudent.addActionListener(this::txtIdStudentActionPerformed);
 
         lblStudentNumber.setText("Student Number");
@@ -344,6 +425,7 @@ public class AdminView extends javax.swing.JFrame {
 
         lblLecturersID.setText("Lecturer ID");
 
+        txtIdLecturer.setEditable(false);
         txtIdLecturer.addActionListener(this::txtIdLecturerActionPerformed);
 
         lblLecturerCode.setText("Code");
@@ -468,32 +550,6 @@ public class AdminView extends javax.swing.JFrame {
 
         tabAdmin.addTab("Lecturers", panelLecturers);
 
-        javax.swing.GroupLayout panelSubjectsLayout = new javax.swing.GroupLayout(panelSubjects);
-        panelSubjects.setLayout(panelSubjectsLayout);
-        panelSubjectsLayout.setHorizontalGroup(
-            panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1151, Short.MAX_VALUE)
-        );
-        panelSubjectsLayout.setVerticalGroup(
-            panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 533, Short.MAX_VALUE)
-        );
-
-        tabAdmin.addTab("Subject", panelSubjects);
-
-        javax.swing.GroupLayout panelProgramsFacultyLayout = new javax.swing.GroupLayout(panelProgramsFaculty);
-        panelProgramsFaculty.setLayout(panelProgramsFacultyLayout);
-        panelProgramsFacultyLayout.setHorizontalGroup(
-            panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1151, Short.MAX_VALUE)
-        );
-        panelProgramsFacultyLayout.setVerticalGroup(
-            panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 533, Short.MAX_VALUE)
-        );
-
-        tabAdmin.addTab("Programs & Faculty", panelProgramsFaculty);
-
         tableSchedule.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
@@ -573,7 +629,6 @@ public class AdminView extends javax.swing.JFrame {
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 521, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(txtScheduleCode)
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                 .addComponent(jLabel16)
                                 .addGroup(panelSchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
@@ -629,7 +684,7 @@ public class AdminView extends javax.swing.JFrame {
                                             .addComponent(jLabel17))))
                                 .addComponent(jLabel20)
                                 .addComponent(comboSemesterSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(txtScheduleID, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 528, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtScheduleID)
                             .addGroup(panelSchedulesLayout.createSequentialGroup()
                                 .addComponent(btnAddSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(12, 12, 12)
@@ -637,7 +692,8 @@ public class AdminView extends javax.swing.JFrame {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(btnUpdateSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnClearSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                                .addComponent(btnClearSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(txtScheduleCode))))
                 .addGap(228, 228, Short.MAX_VALUE))
         );
         panelSchedulesLayout.setVerticalGroup(
@@ -699,7 +755,7 @@ public class AdminView extends javax.swing.JFrame {
                             .addComponent(btnUpdateSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(btnClearSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelSchedulesLayout.createSequentialGroup()
-                        .addGap(7, 7, 7)
+                        .addGap(0, 0, 0)
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 438, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(84, 84, 84))
         );
@@ -721,9 +777,11 @@ public class AdminView extends javax.swing.JFrame {
 
         jLabel2.setText("Room Data");
 
-        lblRoom.setText("Total Room: -");
+        lblTotalRoom.setText("Total Room: -");
 
         jLabel3.setText("Room ID");
+
+        txtIdRoom.setEditable(false);
 
         jLabel4.setText("Room Code");
 
@@ -745,6 +803,7 @@ public class AdminView extends javax.swing.JFrame {
         btnDeleteRoom.addActionListener(this::btnDeleteRoomActionPerformed);
 
         btnClearRoom.setText("Clear");
+        btnClearRoom.addActionListener(this::btnClearRoomActionPerformed);
 
         javax.swing.GroupLayout panelRoomLayout = new javax.swing.GroupLayout(panelRoom);
         panelRoom.setLayout(panelRoomLayout);
@@ -756,7 +815,7 @@ public class AdminView extends javax.swing.JFrame {
                     .addComponent(jLabel2)
                     .addGroup(panelRoomLayout.createSequentialGroup()
                         .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblRoom)
+                            .addComponent(lblTotalRoom)
                             .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 521, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -766,9 +825,9 @@ public class AdminView extends javax.swing.JFrame {
                             .addComponent(jLabel6)
                             .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                                 .addGroup(panelRoomLayout.createSequentialGroup()
-                                    .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                        .addComponent(btnDeleteRoom, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(btnAddRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                        .addComponent(btnDeleteRoom, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE)
+                                        .addComponent(btnAddRoom, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                                     .addGap(18, 18, 18)
                                     .addGroup(panelRoomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                         .addComponent(btnUpdateRoom, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -813,32 +872,469 @@ public class AdminView extends javax.swing.JFrame {
                     .addGroup(panelRoomLayout.createSequentialGroup()
                         .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 405, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lblRoom)))
+                        .addComponent(lblTotalRoom)))
                 .addContainerGap(84, Short.MAX_VALUE))
         );
 
         tabAdmin.addTab("Rooms", panelRoom);
+
+        jLabel23.setText("Faculty");
+
+        tblFaculty.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane5.setViewportView(tblFaculty);
+
+        jLabel24.setText("Programs");
+
+        tblProgram.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane6.setViewportView(tblProgram);
+
+        jLabel25.setText("Faculty ID");
+
+        txtFacultyID.setEditable(false);
+
+        jLabel26.setText("Faculty Code");
+
+        jLabel27.setText("Faculty Name");
+
+        btnAddFaculty.setText("Add");
+        btnAddFaculty.addActionListener(this::btnAddFacultyActionPerformed);
+
+        btnDeleteFaculty.setText("Delete");
+        btnDeleteFaculty.addActionListener(this::btnDeleteFacultyActionPerformed);
+
+        btnUpdateFaculty.setText("Update");
+        btnUpdateFaculty.addActionListener(this::btnUpdateFacultyActionPerformed);
+
+        btnClearFaculty.setText("Clear");
+        btnClearFaculty.addActionListener(this::btnClearFacultyActionPerformed);
+
+        jLabel28.setText("Program ID");
+
+        txtProgramID.setEditable(false);
+
+        jLabel29.setText("Program Code");
+
+        jLabel30.setText("Program Name");
+
+        btnAddProgram.setText("Add");
+        btnAddProgram.addActionListener(this::btnAddProgramActionPerformed);
+
+        btnDeleteProgram.setText("Delete");
+        btnDeleteProgram.addActionListener(this::btnDeleteProgramActionPerformed);
+
+        btnUpdateProgram.setText("Update");
+        btnUpdateProgram.addActionListener(this::btnUpdateProgramActionPerformed);
+
+        btnClearProgram.setText("Clear");
+        btnClearProgram.addActionListener(this::btnClearProgramActionPerformed);
+
+        lblTotalFaculty.setText("Total Faculty: -");
+
+        lblTotalProgram.setText("Total Programs: -");
+
+        javax.swing.GroupLayout panelProgramsFacultyLayout = new javax.swing.GroupLayout(panelProgramsFaculty);
+        panelProgramsFaculty.setLayout(panelProgramsFacultyLayout);
+        panelProgramsFacultyLayout.setHorizontalGroup(
+            panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelProgramsFacultyLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelProgramsFacultyLayout.createSequentialGroup()
+                        .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel23)
+                            .addComponent(jScrollPane5, javax.swing.GroupLayout.PREFERRED_SIZE, 512, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addComponent(jLabel25, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel26, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel27, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtFacultyCode, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 301, Short.MAX_VALUE)
+                            .addComponent(txtFacultyName, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtFacultyID, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(btnClearFaculty, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE)
+                            .addComponent(btnUpdateFaculty, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnAddFaculty, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnDeleteFaculty, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                    .addGroup(panelProgramsFacultyLayout.createSequentialGroup()
+                        .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jLabel24)
+                            .addComponent(jScrollPane6, javax.swing.GroupLayout.DEFAULT_SIZE, 512, Short.MAX_VALUE))
+                        .addGap(18, 18, 18)
+                        .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(txtProgramName, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 301, Short.MAX_VALUE)
+                                .addComponent(txtProgramCode, javax.swing.GroupLayout.Alignment.LEADING))
+                            .addComponent(jLabel28)
+                            .addComponent(txtProgramID, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel29)
+                            .addComponent(jLabel30))
+                        .addGap(18, 18, 18)
+                        .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(btnAddProgram, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnDeleteProgram, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnUpdateProgram, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE))
+                            .addComponent(btnClearProgram, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(lblTotalFaculty)
+                    .addComponent(lblTotalProgram))
+                .addContainerGap(153, Short.MAX_VALUE))
+        );
+        panelProgramsFacultyLayout.setVerticalGroup(
+            panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelProgramsFacultyLayout.createSequentialGroup()
+                .addGap(0, 0, 0)
+                .addComponent(jLabel23)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane5, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(panelProgramsFacultyLayout.createSequentialGroup()
+                        .addComponent(jLabel25)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtFacultyID, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(80, 80, 80)
+                        .addComponent(txtFacultyName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelProgramsFacultyLayout.createSequentialGroup()
+                        .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(panelProgramsFacultyLayout.createSequentialGroup()
+                                .addComponent(jLabel26)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtFacultyCode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 0, 0)
+                                .addComponent(jLabel27))
+                            .addGroup(panelProgramsFacultyLayout.createSequentialGroup()
+                                .addComponent(btnAddFaculty, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnDeleteFaculty, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnUpdateFaculty, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnClearFaculty, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(lblTotalFaculty)
+                .addGap(18, 18, 18)
+                .addComponent(jLabel24)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane6, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(panelProgramsFacultyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addGroup(panelProgramsFacultyLayout.createSequentialGroup()
+                            .addComponent(btnAddProgram, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(btnDeleteProgram, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(btnUpdateProgram, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(4, 4, 4)
+                            .addComponent(btnClearProgram, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(panelProgramsFacultyLayout.createSequentialGroup()
+                            .addComponent(jLabel28)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(txtProgramID, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(jLabel29)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(txtProgramCode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(jLabel30)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(txtProgramName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblTotalProgram)
+                .addGap(28, 28, 28))
+        );
+
+        tabAdmin.addTab("Programs & Faculty", panelProgramsFaculty);
+
+        jLabel31.setText("Subjects");
+
+        tblSubject.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane7.setViewportView(tblSubject);
+
+        jLabel32.setText("Subject ID");
+
+        jLabel33.setText("Subject Code");
+
+        jLabel34.setText("Subject Name");
+
+        jLabel35.setText("Credit Amount");
+
+        jLabel36.setText("Program");
+
+        btnAddSubject.setText("Add");
+        btnAddSubject.addActionListener(this::btnAddSubjectActionPerformed);
+
+        btnDeleteSubject.setText("Delete");
+        btnDeleteSubject.addActionListener(this::btnDeleteSubjectActionPerformed);
+
+        btnUpdateSubject.setText("Update");
+        btnUpdateSubject.addActionListener(this::btnUpdateSubjectActionPerformed);
+
+        btnClearSubject.setText("Clear");
+        btnClearSubject.addActionListener(this::btnClearSubjectActionPerformed);
+
+        jLabel37.setText("Faculty");
+
+        ComboFacultySubject.addActionListener(this::ComboFacultySubjectActionPerformed);
+
+        lblTotalSubject.setText("Total Subject : -");
+
+        javax.swing.GroupLayout panelSubjectsLayout = new javax.swing.GroupLayout(panelSubjects);
+        panelSubjects.setLayout(panelSubjectsLayout);
+        panelSubjectsLayout.setHorizontalGroup(
+            panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelSubjectsLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel31)
+                    .addGroup(panelSubjectsLayout.createSequentialGroup()
+                        .addComponent(jScrollPane7, javax.swing.GroupLayout.PREFERRED_SIZE, 517, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addComponent(jLabel32, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtSubjectID, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel33, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtSubjectCode, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtSubjectName, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel35, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtSubjectCredit, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel36, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(ComboProgramSubject, javax.swing.GroupLayout.Alignment.LEADING, 0, 528, Short.MAX_VALUE)
+                            .addComponent(jLabel34, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(panelSubjectsLayout.createSequentialGroup()
+                                .addGroup(panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(btnUpdateSubject, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btnAddSubject, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(18, 18, 18)
+                                .addGroup(panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(btnDeleteSubject, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btnClearSubject, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(jLabel37, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(ComboFacultySubject, javax.swing.GroupLayout.Alignment.LEADING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                    .addComponent(lblTotalSubject))
+                .addContainerGap(94, Short.MAX_VALUE))
+        );
+        panelSubjectsLayout.setVerticalGroup(
+            panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelSubjectsLayout.createSequentialGroup()
+                .addGap(0, 0, 0)
+                .addComponent(jLabel31)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGroup(panelSubjectsLayout.createSequentialGroup()
+                        .addComponent(jLabel32)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtSubjectID, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel33)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtSubjectCode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel34)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtSubjectName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel35)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtSubjectCredit, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel37)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(ComboFacultySubject, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel36)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(ComboProgramSubject, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(30, 30, 30)
+                        .addGroup(panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnAddSubject, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnDeleteSubject, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(panelSubjectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnUpdateSubject, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnClearSubject, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(jScrollPane7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblTotalSubject)
+                .addContainerGap(53, Short.MAX_VALUE))
+        );
+
+        tabAdmin.addTab("Subject", panelSubjects);
+
+        jLabel38.setText("Semesters");
+
+        tblSemester.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane8.setViewportView(tblSemester);
+
+        jLabel39.setText("Semester ID");
+
+        txtSemesterID.setEditable(false);
+
+        jLabel40.setText("Academic Year");
+
+        jLabel41.setText("Academic Term");
+
+        ComboAcademicTerm.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Ganjil", "Genap", "Pendek" }));
+
+        jLabel42.setText("Start Date (YYYY-MM-DD)");
+
+        jLabel43.setText("End Date (YYYY-MM-DD)");
+
+        btnAddSemester.setText("Add");
+        btnAddSemester.addActionListener(this::btnAddSemesterActionPerformed);
+
+        btnUpdateSemester.setText("Update");
+        btnUpdateSemester.addActionListener(this::btnUpdateSemesterActionPerformed);
+
+        btnDeleteSemester.setText("Delete");
+        btnDeleteSemester.addActionListener(this::btnDeleteSemesterActionPerformed);
+
+        btnClearSemester.setText("Clear");
+        btnClearSemester.addActionListener(this::btnClearSemesterActionPerformed);
+
+        lblTotalSemester.setText("Total Semester: -");
+
+        javax.swing.GroupLayout panelSemesterLayout = new javax.swing.GroupLayout(panelSemester);
+        panelSemester.setLayout(panelSemesterLayout);
+        panelSemesterLayout.setHorizontalGroup(
+            panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelSemesterLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel38)
+                    .addGroup(panelSemesterLayout.createSequentialGroup()
+                        .addComponent(jScrollPane8, javax.swing.GroupLayout.PREFERRED_SIZE, 512, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jLabel39)
+                            .addComponent(txtSemesterID)
+                            .addComponent(jLabel40)
+                            .addComponent(jLabel41)
+                            .addComponent(ComboAcademicTerm, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(panelSemesterLayout.createSequentialGroup()
+                                .addGroup(panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                    .addComponent(txtStartDate, javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel42, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addGap(18, 18, 18)
+                                .addGroup(panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel43)
+                                    .addComponent(txtEndDate, javax.swing.GroupLayout.DEFAULT_SIZE, 150, Short.MAX_VALUE)))
+                            .addComponent(txtAcademicYear)
+                            .addGroup(panelSemesterLayout.createSequentialGroup()
+                                .addGroup(panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(btnAddSemester, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btnUpdateSemester, javax.swing.GroupLayout.DEFAULT_SIZE, 147, Short.MAX_VALUE))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addGroup(panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(btnDeleteSemester, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(btnClearSemester, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                    .addComponent(lblTotalSemester))
+                .addContainerGap(322, Short.MAX_VALUE))
+        );
+        panelSemesterLayout.setVerticalGroup(
+            panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelSemesterLayout.createSequentialGroup()
+                .addComponent(jLabel38)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelSemesterLayout.createSequentialGroup()
+                        .addComponent(jScrollPane8, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 1, Short.MAX_VALUE))
+                    .addGroup(panelSemesterLayout.createSequentialGroup()
+                        .addGap(2, 2, 2)
+                        .addComponent(jLabel39)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtSemesterID, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel40)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtAcademicYear, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel41)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(ComboAcademicTerm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel42)
+                            .addComponent(jLabel43))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(txtStartDate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtEndDate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(57, 57, 57)
+                        .addGroup(panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnAddSemester, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnDeleteSemester, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(panelSemesterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnUpdateSemester, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnClearSemester, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblTotalSemester)
+                .addGap(139, 139, 139))
+        );
+
+        tabAdmin.addTab("Semesters", panelSemester);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(23, 23, 23)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(tabAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 1284, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(tabAdmin, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 1284, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jLabel1)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(lblWelcome)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnLogout))
-                            .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 1192, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                        .addGap(23, 23, 23)
+                        .addComponent(jLabel1)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lblWelcome)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnLogout)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -850,9 +1346,9 @@ public class AdminView extends javax.swing.JFrame {
                     .addComponent(btnLogout))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(tabAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 533, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(32, Short.MAX_VALUE))
+                .addContainerGap(44, Short.MAX_VALUE))
         );
 
         pack();
@@ -880,14 +1376,65 @@ public class AdminView extends javax.swing.JFrame {
 
     private void btnAddRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddRoomActionPerformed
         // TODO add your handling code here:
+        Room room = readRoomForm(0);
+        if (room == null) {
+            return;
+        }
+        if (adminViewModel.addRoom(room)) {
+            JOptionPane.showMessageDialog(this, "Room added successfully");
+            refreshRoomTable();
+            clearRoomForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to save. The room code may already be in use.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnAddRoomActionPerformed
 
     private void btnUpdateRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateRoomActionPerformed
         // TODO add your handling code here:
+        Room selected = getSelectedRoom();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Select a room first");
+            return;
+        }
+        Room room = readRoomForm(selected.getIdRoom());
+        if (room == null) {
+            return;
+        }
+        if (adminViewModel.updateRoom(room)) {
+            JOptionPane.showMessageDialog(this, "Room updated successfully");
+            refreshRoomTable();
+            clearRoomForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to save. The room code may already be in use.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnUpdateRoomActionPerformed
 
     private void btnDeleteRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteRoomActionPerformed
         // TODO add your handling code here:
+        Room selected = getSelectedRoom();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Select a room first");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Delete room " + selected.getCode() + "?",
+                "Confirm", JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (adminViewModel.deleteRoom(selected.getIdRoom())) {
+            JOptionPane.showMessageDialog(this, "Room deleted successfully");
+            refreshRoomTable();
+            clearRoomForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to delete. The room may still be used by a schedule.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnDeleteRoomActionPerformed
 
     private void txtStudentPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtStudentPasswordActionPerformed
@@ -1134,14 +1681,300 @@ public class AdminView extends javax.swing.JFrame {
         deleteSchedule();
     }//GEN-LAST:event_btnDeleteScheduleActionPerformed
 
+    private void btnAddFacultyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddFacultyActionPerformed
+        // TODO add your handling code here:
+        Faculty faculty = readFacultyForm(0);
+        if (faculty == null) {
+            return;
+        }
+        if (adminViewModel.addFaculty(faculty)) {
+            JOptionPane.showMessageDialog(this, "Faculty added successfully");
+            refreshFacultyTable();
+            clearFacultyForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to save. The faculty code may already be in use.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnAddFacultyActionPerformed
+
+    private void btnClearRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearRoomActionPerformed
+        // TODO add your handling code here:
+        clearRoomForm();
+    }//GEN-LAST:event_btnClearRoomActionPerformed
+
+    private void btnDeleteFacultyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteFacultyActionPerformed
+        // TODO add your handling code here:
+        Faculty selected = getSelectedFaculty();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Select a faculty first");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Delete faculty " + selected.getName() + "?",
+                "Confirm", JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (adminViewModel.deleteFaculty(selected.getIdFaculty())) {
+            JOptionPane.showMessageDialog(this, "Faculty deleted successfully");
+            refreshFacultyTable();
+            clearFacultyForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to delete. The faculty may still have programs.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnDeleteFacultyActionPerformed
+
+    private void btnUpdateFacultyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateFacultyActionPerformed
+        // TODO add your handling code here:
+        Faculty selected = getSelectedFaculty();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Select a faculty first");
+            return;
+        }
+        Faculty faculty = readFacultyForm(selected.getIdFaculty());
+        if (faculty == null) {
+            return;
+        }
+        if (adminViewModel.updateFaculty(faculty)) {
+            JOptionPane.showMessageDialog(this, "Faculty updated successfully");
+            refreshFacultyTable();
+            clearFacultyForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to save. The faculty code may already be in use.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnUpdateFacultyActionPerformed
+
+    private void btnClearFacultyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearFacultyActionPerformed
+        // TODO add your handling code here:
+        clearFacultyForm();
+    }//GEN-LAST:event_btnClearFacultyActionPerformed
+
+    private void btnAddProgramActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddProgramActionPerformed
+        // TODO add your handling code here:
+        Faculty faculty = getSelectedFaculty();
+        if (faculty == null) {
+            JOptionPane.showMessageDialog(this, "Select a faculty first");
+            return;
+        }
+        Programs program = readProgramForm(0, faculty.getIdFaculty());
+        if (program == null) {
+            return;
+        }
+        if (adminViewModel.addProgram(program)) {
+            JOptionPane.showMessageDialog(this, "Program added successfully");
+            refreshProgramTable();
+            clearProgramForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to save. The program code may already be in use.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnAddProgramActionPerformed
+
+    private void btnUpdateProgramActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateProgramActionPerformed
+        // TODO add your handling code here:
+        Programs selected = getSelectedProgram();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Select a program first");
+            return;
+        }
+        Programs program = readProgramForm(selected.getIdProgram(), selected.getIdFaculty());
+        if (program == null) {
+            return;
+        }
+        if (adminViewModel.updateProgram(program)) {
+            JOptionPane.showMessageDialog(this, "Program updated successfully");
+            refreshProgramTable();
+            clearProgramForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to save. The program code may already be in use.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnUpdateProgramActionPerformed
+
+    private void btnDeleteProgramActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteProgramActionPerformed
+        // TODO add your handling code here:
+        Programs selected = getSelectedProgram();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Select a program first");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Delete program " + selected.getName() + "?",
+                "Confirm", JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (adminViewModel.deleteProgram(selected.getIdProgram())) {
+            JOptionPane.showMessageDialog(this, "Program deleted successfully");
+            refreshProgramTable();
+            clearProgramForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to delete. The program may still be in use.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnDeleteProgramActionPerformed
+
+    private void btnClearProgramActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearProgramActionPerformed
+        // TODO add your handling code here:
+        clearProgramForm();
+    }//GEN-LAST:event_btnClearProgramActionPerformed
+
+    private void ComboFacultySubjectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ComboFacultySubjectActionPerformed
+        // TODO add your handling code here:
+        if (updatingCombos) {
+            return;
+        }
+        refreshSubjectProgramCombo();
+    }//GEN-LAST:event_ComboFacultySubjectActionPerformed
+
+    private void btnAddSubjectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddSubjectActionPerformed
+        // TODO add your handling code here:
+        Subjects subject = readSubjectForm(0);
+        if (subject == null) {
+            return;
+        }
+        if (adminViewModel.addSubject(subject)) {
+            JOptionPane.showMessageDialog(this, "Subject added successfully");
+            refreshSubjectTable();
+            clearSubjectForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to save. The subject code may already be in use.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnAddSubjectActionPerformed
+
+    private void btnUpdateSubjectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateSubjectActionPerformed
+        // TODO add your handling code here:
+        Subjects selected = getSelectedSubject();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Select a subject first");
+            return;
+        }
+        Subjects subject = readSubjectForm(selected.getIdSubject());
+        if (subject == null) {
+            return;
+        }
+        if (adminViewModel.updateSubject(subject)) {
+            JOptionPane.showMessageDialog(this, "Subject updated successfully");
+            refreshSubjectTable();
+            clearSubjectForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to save. The subject code may already be in use.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnUpdateSubjectActionPerformed
+
+    private void btnDeleteSubjectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteSubjectActionPerformed
+        // TODO add your handling code here:
+        Subjects selected = getSelectedSubject();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Select a subject first");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Delete subject " + selected.getName() + "?",
+                "Confirm", JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (adminViewModel.deleteSubject(selected.getIdSubject())) {
+            JOptionPane.showMessageDialog(this, "Subject deleted successfully");
+            refreshSubjectTable();
+            clearSubjectForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to delete. The subject may still be used by a schedule.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnDeleteSubjectActionPerformed
+
+    private void btnClearSubjectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearSubjectActionPerformed
+        // TODO add your handling code here:
+        clearSubjectForm();
+    }//GEN-LAST:event_btnClearSubjectActionPerformed
+
+    private void btnAddSemesterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddSemesterActionPerformed
+        // TODO add your handling code here:
+        Semesters semester = readSemesterForm(0);
+        if (semester == null) {
+            return;
+        }
+        if (adminViewModel.addSemester(semester)) {
+            JOptionPane.showMessageDialog(this, "Semester added successfully");
+            refreshSemesterTable();
+            clearSemesterForm();
+        } else {
+            JOptionPane.showMessageDialog(this, "Failed to save semester.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnAddSemesterActionPerformed
+
+    private void btnUpdateSemesterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateSemesterActionPerformed
+        // TODO add your handling code here:
+        Semesters selected = getSelectedSemester();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Select a semester first");
+            return;
+        }
+        Semesters semester = readSemesterForm(selected.getId_semester());
+        if (semester == null) {
+            return;
+        }
+        if (adminViewModel.updateSemester(semester)) {
+            JOptionPane.showMessageDialog(this, "Semester updated successfully");
+            refreshSemesterTable();
+            clearSemesterForm();
+        } else {
+            JOptionPane.showMessageDialog(this, "Failed to update semester.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnUpdateSemesterActionPerformed
+
+    private void btnDeleteSemesterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteSemesterActionPerformed
+        // TODO add your handling code here:
+        Semesters selected = getSelectedSemester();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Select a semester first");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Delete semester " + selected + "?",
+                "Confirm", JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (adminViewModel.deleteSemester(selected.getId_semester())) {
+            JOptionPane.showMessageDialog(this, "Semester deleted successfully");
+            refreshSemesterTable();
+            clearSemesterForm();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to delete. The semester may still be used by a schedule.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnDeleteSemesterActionPerformed
+
+    private void btnClearSemesterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearSemesterActionPerformed
+        // TODO add your handling code here:
+        clearSemesterForm();
+    }//GEN-LAST:event_btnClearSemesterActionPerformed
+
     private void initUserManagement() {
         Users currentUser = Session.getCurrentUsers();
         if (currentUser != null && currentUser.getName() != null) {
             lblWelcome.setText("Welcome, " + currentUser.getName());
         }
 
-        txtIdStudent.setEditable(false);
-        txtIdLecturer.setEditable(false);
         txtStudentPassword.setToolTipText("Wajib diisi saat Add; isi saat Update jika ingin mengubah password");
         txtPasswordLecturer.setToolTipText("Wajib diisi saat Add; isi saat Update jika ingin mengubah password");
 
@@ -1256,12 +2089,15 @@ public class AdminView extends javax.swing.JFrame {
         try {
             CombolblFacultyStudent.removeAllItems();
             ComboFaculty.removeAllItems();
+            ComboFacultySubject.removeAllItems();
             for (FacultyOption f : facultyOptions) {
                 CombolblFacultyStudent.addItem(f.toString());
                 ComboFaculty.addItem(f.toString());
+                ComboFacultySubject.addItem(f.toString());
             }
             refreshProgramCombo(CombolblFacultyStudent, ComboProgramStudents, true);
             refreshProgramCombo(ComboFaculty, ComboProgram, false);
+            refreshSubjectProgramCombo();
         } finally {
             updatingCombos = false;
         }
@@ -1588,8 +2424,7 @@ public class AdminView extends javax.swing.JFrame {
         scheduleTableModel = new DefaultTableModel(
                 new Object[]{
                     "ID", "Code", "Day", "Start Hour", "End Hour",
-                    "Registration Status", "Quota", "Subject ID", "Program ID",
-                    "Faculty ID", "Lecturer ID", "Room ID", "Semester ID"
+                    "Registration Status", "Quota"
                 }, 0
         ) {
             @Override
@@ -1616,12 +2451,6 @@ public class AdminView extends javax.swing.JFrame {
                     s.getEnd_hour(),
                     s.getRegistration_status(),
                     s.getQuota(),
-                    s.getId_subject(),
-                    s.getId_program(),
-                    s.getId_faculty(),
-                    s.getId_lecturer(),
-                    s.getId_room(),
-                    s.getId_semester()
                 });
             }
         } catch (SQLException ex) {
@@ -1926,6 +2755,479 @@ public class AdminView extends javax.swing.JFrame {
 
             tableSchedule.clearSelection();
         }
+        
+        //Room
+        private void setupRoom() {
+        DefaultTableModel model = new DefaultTableModel(
+                new Object[]{"Room ID", "Code", "Location", "Capacity"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        TableRoom.setModel(model);
+
+        TableRoom.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                fillRoomForm();
+            }
+        });
+        refreshRoomTable();
+    }
+        
+        private void refreshRoomTable() {
+            roomList = adminViewModel.loadRoom();
+
+            DefaultTableModel model = (DefaultTableModel) TableRoom.getModel();
+            model.setRowCount(0);
+            for (Room r : roomList) {
+                model.addRow(new Object[]{
+                    r.getIdRoom(), r.getCode(), r.getLocation(), r.getCapacity()
+                });
+            }
+
+            lblTotalRoom.setText("Total room: " + roomList.size());
+        }
+
+    private void fillRoomForm() {
+        Room selected = getSelectedRoom();
+        if (selected == null) {
+            return;
+        }
+        txtIdRoom.setText(String.valueOf(selected.getIdRoom()));
+        txtRoomCode.setText(selected.getCode());
+        txtRoomLocation.setText(selected.getLocation() == null ? "" : selected.getLocation());
+        txtRoomCapacity.setText(String.valueOf(selected.getCapacity()));
+    }
+
+    private Room getSelectedRoom() {
+        int viewRow = TableRoom.getSelectedRow();
+        if (viewRow < 0) {
+            return null;
+        }
+        int modelRow = TableRoom.convertRowIndexToModel(viewRow);
+        return roomList.get(modelRow);
+    }
+
+    private void clearRoomForm() {
+        txtIdRoom.setText("");
+        txtRoomCode.setText("");
+        txtRoomLocation.setText("");
+        txtRoomCapacity.setText("");
+        TableRoom.clearSelection();
+    }
+
+    private Room readRoomForm(int idRoom) {
+        String code = txtRoomCode.getText().trim();
+        String location = txtRoomLocation.getText().trim();
+
+        if (code.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Room code is required");
+            return null;
+        }
+
+        int capacity;
+        try {
+            capacity = Integer.parseInt(txtRoomCapacity.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Capacity must be a number");
+            return null;
+        }
+        if (capacity <= 0) {
+            JOptionPane.showMessageDialog(this, "Capacity must be greater than 0");
+            return null;
+        }
+
+        return new Room(idRoom, code, location, capacity);
+    }
+      
+    //Faculty
+    private void setupFaculty() {
+        DefaultTableModel model = new DefaultTableModel(
+                new Object[]{"Faculty ID", "Code", "Name"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tblFaculty.setModel(model);
+
+        tblFaculty.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                onFacultySelected();
+            }
+        });
+        refreshFacultyTable();
+    }
+    
+    private void refreshFacultyTable() {
+        facultyList = adminViewModel.loadFaculty();
+
+        DefaultTableModel model = (DefaultTableModel) tblFaculty.getModel();
+        model.setRowCount(0);
+        for (Faculty f : facultyList) {
+            model.addRow(new Object[]{f.getIdFaculty(), f.getCode(), f.getName()});
+        }
+        lblTotalFaculty.setText("Total faculty: " + facultyList.size());
+    }
+
+    private void onFacultySelected() {
+        clearProgramForm();
+        Faculty selected = getSelectedFaculty();
+        if (selected != null) {
+            txtFacultyID.setText(String.valueOf(selected.getIdFaculty()));
+            txtFacultyCode.setText(selected.getCode());
+            txtFacultyName.setText(selected.getName());
+        }
+        refreshProgramTable();
+    }
+
+    private Faculty getSelectedFaculty() {
+        int viewRow = tblFaculty.getSelectedRow();
+        if (viewRow < 0) {
+            return null;
+        }
+        return facultyList.get(tblFaculty.convertRowIndexToModel(viewRow));
+    }
+
+    private void clearFacultyForm() {
+        txtFacultyID.setText("");
+        txtFacultyCode.setText("");
+        txtFacultyName.setText("");
+        tblFaculty.clearSelection();
+    }
+
+    private Faculty readFacultyForm(int idFaculty) {
+        String code = txtFacultyCode.getText().trim();
+        String name = txtFacultyName.getText().trim();
+        if (code.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Faculty code is required");
+            return null;
+        }
+        if (name.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Faculty name is required");
+            return null;
+        }
+        return new Faculty(idFaculty, code, name);
+    }
+
+// ===== PROGRAM =====
+    private void setupProgram() {
+        DefaultTableModel model = new DefaultTableModel(
+                new Object[]{"Program ID", "Code", "Name"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tblProgram.setModel(model);
+
+        tblProgram.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                fillProgramForm();
+            }
+        });
+    }
+
+    private void refreshProgramTable() {
+        Faculty faculty = getSelectedFaculty();
+        programList = (faculty == null)
+                ? new ArrayList<>()
+                : adminViewModel.loadProgramByFaculty(faculty.getIdFaculty());
+
+        DefaultTableModel model = (DefaultTableModel) tblProgram.getModel();
+        model.setRowCount(0);
+        for (Programs p : programList) {
+            model.addRow(new Object[]{p.getIdProgram(), p.getCode(), p.getName()});
+        }
+        lblTotalProgram.setText("Total program: " + programList.size());
+    }
+
+    private void fillProgramForm() {
+        Programs selected = getSelectedProgram();
+        if (selected == null) {
+            return;
+        }
+        txtProgramID.setText(String.valueOf(selected.getIdProgram()));
+        txtProgramCode.setText(selected.getCode());
+        txtProgramName.setText(selected.getName());
+    }
+
+    private Programs getSelectedProgram() {
+        int viewRow = tblProgram.getSelectedRow();
+        if (viewRow < 0) {
+            return null;
+        }
+        return programList.get(tblProgram.convertRowIndexToModel(viewRow));
+    }
+
+    private void clearProgramForm() {
+        txtProgramID.setText("");
+        txtProgramCode.setText("");
+        txtProgramName.setText("");
+        tblProgram.clearSelection();
+    }
+
+    private Programs readProgramForm(int idProgram, int idFaculty) {
+        String code = txtProgramCode.getText().trim();
+        String name = txtProgramName.getText().trim();
+        if (code.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Program code is required");
+            return null;
+        }
+        if (name.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Program name is required");
+            return null;
+        }
+        return new Programs(idProgram, code, name, idFaculty);
+    }
+        
+    private void setupSubject() {
+        DefaultTableModel model = new DefaultTableModel(
+                new Object[]{"Subject ID", "Code", "Name", "Credit", "Program"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tblSubject.setModel(model);
+
+        tblSubject.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                fillSubjectForm();
+            }
+        });
+        refreshSubjectTable();
+    }
+
+// Isi combo program Subject sesuai faculty yang dipilih
+    private void refreshSubjectProgramCombo() {
+        FacultyOption faculty = getSelectedFaculty(ComboFacultySubject);
+        subjectProgramOptions = (faculty == null)
+                ? new ArrayList<>()
+                : adminViewModel.getProgramsByFaculty(faculty.getIdFaculty());
+
+        ComboProgramSubject.removeAllItems();
+        for (ProgramOption p : subjectProgramOptions) {
+            ComboProgramSubject.addItem(p.toString());
+        }
+    }
+
+// Pilih faculty lalu program milik subject di combo
+    private void selectSubjectFacultyAndProgram(int idFaculty, int idProgram) {
+        updatingCombos = true;
+        try {
+            for (int i = 0; i < facultyOptions.size(); i++) {
+                if (facultyOptions.get(i).getIdFaculty() == idFaculty) {
+                    ComboFacultySubject.setSelectedIndex(i);
+                    break;
+                }
+            }
+            refreshSubjectProgramCombo();
+            for (int i = 0; i < subjectProgramOptions.size(); i++) {
+                if (subjectProgramOptions.get(i).getIdProgram() == idProgram) {
+                    ComboProgramSubject.setSelectedIndex(i);
+                    break;
+                }
+            }
+        } finally {
+            updatingCombos = false;
+        }
+    }
+
+    private void refreshSubjectTable() {
+        subjectList = adminViewModel.loadSubject();
+        List<Programs> allPrograms = adminViewModel.loadProgram();
+
+        DefaultTableModel model = (DefaultTableModel) tblSubject.getModel();
+        model.setRowCount(0);
+        for (Subjects s : subjectList) {
+            model.addRow(new Object[]{
+                s.getIdSubject(), s.getCode(), s.getName(), s.getCredit(),
+                findProgramCode(allPrograms, s.getIdProgram())
+            });
+        }
+        lblTotalSubject.setText("Total subject: " + subjectList.size());
+    }
+
+    private String findProgramCode(List<Programs> programs, int idProgram) {
+        for (Programs p : programs) {
+            if (p.getIdProgram() == idProgram) {
+                return p.getCode();
+            }
+        }
+        return "-";
+    }
+
+    private void fillSubjectForm() {
+        Subjects selected = getSelectedSubject();
+        if (selected == null) {
+            return;
+        }
+        txtSubjectID.setText(String.valueOf(selected.getIdSubject()));
+        txtSubjectCode.setText(selected.getCode());
+        txtSubjectName.setText(selected.getName());
+        txtSubjectCredit.setText(String.valueOf(selected.getCredit()));
+        selectSubjectFacultyAndProgram(selected.getIdFaculty(), selected.getIdProgram());
+    }
+
+    private Subjects getSelectedSubject() {
+        int viewRow = tblSubject.getSelectedRow();
+        if (viewRow < 0) {
+            return null;
+        }
+        return subjectList.get(tblSubject.convertRowIndexToModel(viewRow));
+    }
+
+    private void clearSubjectForm() {
+        txtSubjectID.setText("");
+        txtSubjectCode.setText("");
+        txtSubjectName.setText("");
+        txtSubjectCredit.setText("");
+        tblSubject.clearSelection();
+    }
+
+    private Subjects readSubjectForm(int idSubject) {
+        String code = txtSubjectCode.getText().trim();
+        String name = txtSubjectName.getText().trim();
+
+        if (code.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Subject code is required");
+            return null;
+        }
+        if (name.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Subject name is required");
+            return null;
+        }
+
+        int credit;
+        try {
+            credit = Integer.parseInt(txtSubjectCredit.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Credit must be a number");
+            return null;
+        }
+        if (credit <= 0) {
+            JOptionPane.showMessageDialog(this, "Credit must be greater than 0");
+            return null;
+        }
+
+        FacultyOption faculty = getSelectedFaculty(ComboFacultySubject);
+        if (faculty == null) {
+            JOptionPane.showMessageDialog(this, "Select a faculty");
+            return null;
+        }
+        ProgramOption program = getSelectedProgram(ComboProgramSubject, subjectProgramOptions);
+        if (program == null) {
+            JOptionPane.showMessageDialog(this, "Select a program");
+            return null;
+        }
+
+        return new Subjects(idSubject, code, name, credit,
+                program.getIdProgram(), faculty.getIdFaculty());
+    }
+    
+    //Semester
+    private void setupSemester(){
+        DefaultTableModel model = new DefaultTableModel(
+                new Object[] {"Semester ID", "Academic Year", "Term", "Start Date", "End Date"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tblSemester.setModel(model);
+
+        tblSemester.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                fillSemesterForm();
+            }
+        });
+        refreshSemesterTable();
+    }
+
+    private void refreshSemesterTable() {
+        semesterList = adminViewModel.loadSemester();
+
+        DefaultTableModel model = (DefaultTableModel) tblSemester.getModel();
+        model.setRowCount(0);
+        for (Semesters s : semesterList) {
+            model.addRow(new Object[]{
+                s.getId_semester(), s.getAcademicYear(), s.getAcademicTerm(),
+                s.getStartDate(), s.getEndDate()
+            });
+        }
+        lblTotalSemester.setText("Total semester: " + semesterList.size());
+    }
+    
+    private void fillSemesterForm() {
+        Semesters selected = getSelectedSemester();
+        if (selected == null) {
+            return;
+        }
+        txtSemesterID.setText(String.valueOf(selected.getId_semester()));
+        txtAcademicYear.setText(selected.getAcademicYear());
+        ComboAcademicTerm.setSelectedItem(selected.getAcademicTerm());
+        txtStartDate.setText(selected.getStartDate() == null ? "" : selected.getStartDate().toString());
+        txtEndDate.setText(selected.getEndDate() == null ? "" : selected.getEndDate().toString());
+    }
+
+    private Semesters getSelectedSemester() {
+        int viewRow = tblSemester.getSelectedRow();
+        if (viewRow < 0) {
+            return null;
+        }
+        return semesterList.get(tblSemester.convertRowIndexToModel(viewRow));
+    }
+
+    private void clearSemesterForm() {
+        txtSemesterID.setText("");
+        txtAcademicYear.setText("");
+        ComboAcademicTerm.setSelectedIndex(-1);
+        txtStartDate.setText("");
+        txtEndDate.setText("");
+        tblSemester.clearSelection();
+    }
+
+// Ubah teks yyyy-MM-dd menjadi java.sql.Date, null kalau formatnya salah
+    private java.sql.Date parseDate(String text, String fieldName) {
+        try {
+            return java.sql.Date.valueOf(text.trim());
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this,
+                    fieldName + " must use format yyyy-MM-dd (example: 2026-08-01)");
+            return null;
+        }
+    }
+
+    private Semesters readSemesterForm(int idSemester) {
+        String academicYear = txtAcademicYear.getText().trim();
+
+        if (academicYear.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Academic year is required");
+            return null;
+        }
+        if (ComboAcademicTerm.getSelectedIndex() < 0) {
+            JOptionPane.showMessageDialog(this, "Select an academic term");
+            return null;
+        }
+        String academicTerm = (String) ComboAcademicTerm.getSelectedItem();
+
+        java.sql.Date startDate = parseDate(txtStartDate.getText(), "Start date");
+        if (startDate == null) {
+            return null;
+        }
+        java.sql.Date endDate = parseDate(txtEndDate.getText(), "End date");
+        if (endDate == null) {
+            return null;
+        }
+        if (!endDate.after(startDate)) {
+            JOptionPane.showMessageDialog(this, "End date must be after start date");
+            return null;
+        }
+
+        return new Semesters(idSemester, academicYear, startDate, endDate, academicTerm);
+    }
     /**
      * @param args the command line arguments
      */
@@ -1952,30 +3254,49 @@ public class AdminView extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JComboBox<String> ComboAcademicTerm;
     private javax.swing.JComboBox<String> ComboFaculty;
+    private javax.swing.JComboBox<String> ComboFacultySubject;
     private javax.swing.JComboBox<String> ComboProgram;
     private javax.swing.JComboBox<String> ComboProgramStudents;
+    private javax.swing.JComboBox<String> ComboProgramSubject;
     private javax.swing.JComboBox<String> CombolblFacultyStudent;
     private javax.swing.JTable TableLecturers;
     private javax.swing.JTable TableRoom;
     private javax.swing.JTable TableRoom1;
+    private javax.swing.JButton btnAddFaculty;
     private javax.swing.JButton btnAddLecturer;
+    private javax.swing.JButton btnAddProgram;
     private javax.swing.JButton btnAddRoom;
     private javax.swing.JButton btnAddSchedule;
+    private javax.swing.JButton btnAddSemester;
     private javax.swing.JButton btnAddStudent;
+    private javax.swing.JButton btnAddSubject;
+    private javax.swing.JButton btnClearFaculty;
     private javax.swing.JButton btnClearLecturer;
+    private javax.swing.JButton btnClearProgram;
     private javax.swing.JButton btnClearRoom;
     private javax.swing.JButton btnClearSchedule;
+    private javax.swing.JButton btnClearSemester;
     private javax.swing.JButton btnClearStudent;
+    private javax.swing.JButton btnClearSubject;
+    private javax.swing.JButton btnDeleteFaculty;
     private javax.swing.JButton btnDeleteLecturer;
+    private javax.swing.JButton btnDeleteProgram;
     private javax.swing.JButton btnDeleteRoom;
     private javax.swing.JButton btnDeleteSchedule;
+    private javax.swing.JButton btnDeleteSemester;
     private javax.swing.JButton btnDeleteStudent;
+    private javax.swing.JButton btnDeleteSubject;
     private javax.swing.JButton btnLogout;
+    private javax.swing.JButton btnUpdateFaculty;
     private javax.swing.JButton btnUpdateLecturer;
+    private javax.swing.JButton btnUpdateProgram;
     private javax.swing.JButton btnUpdateRoom;
     private javax.swing.JButton btnUpdateSchedule;
+    private javax.swing.JButton btnUpdateSemester;
     private javax.swing.JButton btnUpdateStudent;
+    private javax.swing.JButton btnUpdateSubject;
     private javax.swing.JComboBox<String> comboDay;
     private javax.swing.JComboBox<String> comboFacultySchedule;
     private javax.swing.JComboBox<String> comboLecturerSchedule;
@@ -1999,8 +3320,29 @@ public class AdminView extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel21;
     private javax.swing.JLabel jLabel22;
+    private javax.swing.JLabel jLabel23;
+    private javax.swing.JLabel jLabel24;
+    private javax.swing.JLabel jLabel25;
+    private javax.swing.JLabel jLabel26;
+    private javax.swing.JLabel jLabel27;
+    private javax.swing.JLabel jLabel28;
+    private javax.swing.JLabel jLabel29;
     private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel30;
+    private javax.swing.JLabel jLabel31;
+    private javax.swing.JLabel jLabel32;
+    private javax.swing.JLabel jLabel33;
+    private javax.swing.JLabel jLabel34;
+    private javax.swing.JLabel jLabel35;
+    private javax.swing.JLabel jLabel36;
+    private javax.swing.JLabel jLabel37;
+    private javax.swing.JLabel jLabel38;
+    private javax.swing.JLabel jLabel39;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel40;
+    private javax.swing.JLabel jLabel41;
+    private javax.swing.JLabel jLabel42;
+    private javax.swing.JLabel jLabel43;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
@@ -2010,6 +3352,10 @@ public class AdminView extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JScrollPane jScrollPane4;
+    private javax.swing.JScrollPane jScrollPane5;
+    private javax.swing.JScrollPane jScrollPane6;
+    private javax.swing.JScrollPane jScrollPane7;
+    private javax.swing.JScrollPane jScrollPane8;
     private javax.swing.JSeparator jSeparator1;
     private javax.swing.JLabel lblComboProgramStudents;
     private javax.swing.JLabel lblFaculty;
@@ -2019,38 +3365,61 @@ public class AdminView extends javax.swing.JFrame {
     private javax.swing.JLabel lblLecturersID;
     private javax.swing.JLabel lblPassword;
     private javax.swing.JLabel lblProgram;
-    private javax.swing.JLabel lblRoom;
     private javax.swing.JLabel lblRoom1;
     private javax.swing.JLabel lblStudentID;
     private javax.swing.JLabel lblStudentName;
     private javax.swing.JLabel lblStudentNumber;
     private javax.swing.JLabel lblStudentPassword;
+    private javax.swing.JLabel lblTotalFaculty;
     private javax.swing.JLabel lblTotalLecturers;
+    private javax.swing.JLabel lblTotalProgram;
+    private javax.swing.JLabel lblTotalRoom;
+    private javax.swing.JLabel lblTotalSemester;
+    private javax.swing.JLabel lblTotalSubject;
     private javax.swing.JLabel lblWelcome;
     private javax.swing.JPanel panelLecturers;
     private javax.swing.JPanel panelProgramsFaculty;
     private javax.swing.JPanel panelRoom;
     private javax.swing.JPanel panelSchedules;
+    private javax.swing.JPanel panelSemester;
     private javax.swing.JPanel panelStudents;
     private javax.swing.JPanel panelSubjects;
     private javax.swing.JTabbedPane tabAdmin;
     private javax.swing.JTable tableSchedule;
+    private javax.swing.JTable tblFaculty;
+    private javax.swing.JTable tblProgram;
+    private javax.swing.JTable tblSemester;
+    private javax.swing.JTable tblSubject;
+    private javax.swing.JTextField txtAcademicYear;
+    private javax.swing.JTextField txtEndDate;
     private javax.swing.JTextField txtEndHour;
+    private javax.swing.JTextField txtFacultyCode;
+    private javax.swing.JTextField txtFacultyID;
+    private javax.swing.JTextField txtFacultyName;
     private javax.swing.JTextField txtIdLecturer;
     private javax.swing.JTextField txtIdRoom;
     private javax.swing.JTextField txtIdStudent;
     private javax.swing.JTextField txtLecturerCode;
     private javax.swing.JTextField txtLecturerName;
     private javax.swing.JTextField txtPasswordLecturer;
+    private javax.swing.JTextField txtProgramCode;
+    private javax.swing.JTextField txtProgramID;
+    private javax.swing.JTextField txtProgramName;
     private javax.swing.JTextField txtQuota;
     private javax.swing.JTextField txtRoomCapacity;
     private javax.swing.JTextField txtRoomCode;
     private javax.swing.JTextField txtRoomLocation;
     private javax.swing.JTextField txtScheduleCode;
     private javax.swing.JTextField txtScheduleID;
+    private javax.swing.JTextField txtSemesterID;
+    private javax.swing.JTextField txtStartDate;
     private javax.swing.JTextField txtStartHour;
     private javax.swing.JTextField txtStudentName;
     private javax.swing.JTextField txtStudentNumber;
     private javax.swing.JTextField txtStudentPassword;
+    private javax.swing.JTextField txtSubjectCode;
+    private javax.swing.JTextField txtSubjectCredit;
+    private javax.swing.JTextField txtSubjectID;
+    private javax.swing.JTextField txtSubjectName;
     // End of variables declaration//GEN-END:variables
 }

@@ -173,4 +173,75 @@ public class StudentDAO {
             ps.executeUpdate();
         }
     }
+    
+    public boolean recalculateGpa(int idStudent) {
+        String avgSql = "SELECT AVG(g.end_grade) AS avg_grade "
+                + "FROM Grades g "
+                + "JOIN Enrollments e ON g.id_enrollment = e.id_enrollment "
+                + "WHERE e.id_student = ? AND g.end_grade IS NOT NULL";
+        String updateSql = "UPDATE Students SET gpa = ? WHERE id_student = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            String letter = null;
+
+            try (PreparedStatement ps = conn.prepareStatement(avgSql)) {
+                ps.setInt(1, idStudent);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        double avg = rs.getDouble("avg_grade");
+                        if (!rs.wasNull()) {
+                            letter = toLetter(avg);
+                        }
+                    }
+                }
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(updateSql)) {
+                ps.setString(1, letter);
+                ps.setInt(2, idStudent);
+                return ps.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+        
+    }
+    
+    public void recalculateGpaBySchedule(int idSchedule) {
+        String sql = "SELECT id_student FROM Enrollments WHERE id_schedule = ?";
+        List<Integer> studentIds = new ArrayList<>();
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idSchedule);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    studentIds.add(rs.getInt("id_student"));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return;
+        }
+
+        for (int idStudent : studentIds) {
+            recalculateGpa(idStudent);
+        }
+    }
+    
+    private String toLetter(double score) {
+        if (score >= 85) {
+            return "A";
+        }
+        if (score >= 75) {
+            return "B";
+        }
+        if (score >= 55) {
+            return "C";
+        }
+        if (score >= 40) {
+            return "D";
+        }
+        return "E";
+    }
 }

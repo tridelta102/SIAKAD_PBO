@@ -95,6 +95,15 @@ public class StudentView extends javax.swing.JFrame {
         });
 
         btnSubmit.addActionListener(e -> submitStudentTask());
+        lblNumber.setText("Student Number: " + currentUser.getIdentifier());
+        lblGPA.setText("GPA: " + currentUser.getGpa());
+    }
+    
+    private void refreshAll(){
+        loadStudentPeriodCombo(currentStudentId);
+        loadRegistrationTable();
+        loadStudentClassCombo(currentStudentId);
+        loadStudentTaskTable();
     }
     
     private void initStudentCardTable() {
@@ -432,6 +441,9 @@ public class StudentView extends javax.swing.JFrame {
         jLabel9 = new javax.swing.JLabel();
         txtTaskTitle = new javax.swing.JTextField();
         txtDeadline = new javax.swing.JTextField();
+        btnRefreshAll = new javax.swing.JButton();
+        lblNumber = new javax.swing.JLabel();
+        lblGPA = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -660,36 +672,58 @@ public class StudentView extends javax.swing.JFrame {
 
         tabStudent.addTab("Assignments", panelAssignment);
 
+        btnRefreshAll.setText("Refresh All");
+        btnRefreshAll.addActionListener(this::btnRefreshAllActionPerformed);
+
+        lblNumber.setText("Student Number : -");
+
+        lblGPA.setText("GPA : -");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+            .addGroup(layout.createSequentialGroup()
                 .addGap(23, 23, 23)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(tabStudent)
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                        .addComponent(jLabel1)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(lblWelcome)
-                        .addGap(12, 12, 12)
-                        .addComponent(btnLogout))
-                    .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.LEADING))
-                .addGap(24, 24, 24))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(lblGPA)
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(lblNumber)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(tabStudent)
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                                .addComponent(jLabel1)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(lblWelcome)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnRefreshAll)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnLogout))
+                            .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.LEADING))
+                        .addGap(24, 24, 24))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(25, 25, 25)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel1)
                     .addComponent(lblWelcome)
-                    .addComponent(btnLogout))
+                    .addComponent(btnLogout)
+                    .addComponent(btnRefreshAll)
+                    .addComponent(jLabel1))
+                .addGap(12, 12, 12)
+                .addComponent(lblNumber)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblGPA)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 12, Short.MAX_VALUE)
                 .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(tabStudent, javax.swing.GroupLayout.PREFERRED_SIZE, 492, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
         );
 
         pack();
@@ -881,6 +915,11 @@ public class StudentView extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_txtTaskTitleActionPerformed
 
+    private void btnRefreshAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshAllActionPerformed
+        // TODO add your handling code here:
+        refreshAll();
+    }//GEN-LAST:event_btnRefreshAllActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -909,6 +948,7 @@ public class StudentView extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCancelClass;
     private javax.swing.JButton btnLogout;
+    private javax.swing.JButton btnRefreshAll;
     private javax.swing.JButton btnStudentEnroll;
     private javax.swing.JButton btnSubmit;
     private javax.swing.JComboBox<String> comboClass;
@@ -926,6 +966,8 @@ public class StudentView extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JSeparator jSeparator1;
+    private javax.swing.JLabel lblGPA;
+    private javax.swing.JLabel lblNumber;
     private javax.swing.JLabel lblPeriodSC;
     private javax.swing.JLabel lblSemesterGrade;
     private javax.swing.JLabel lblTotalCredits;

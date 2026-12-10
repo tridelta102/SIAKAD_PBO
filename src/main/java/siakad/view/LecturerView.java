@@ -89,7 +89,13 @@ public class LecturerView extends javax.swing.JFrame {
         
         if (currentUser != null && currentUser.getName() != null) {
             lblWelcome.setText("Welcome, " + currentUser.getName());
+            lblNumber.setText("Lecturer Number: " + currentUser.getIdentifier());
         }
+    }
+    
+    private void refreshAll(){
+        loadSemesterComboBox();
+        loadSchedulePanel();
     }
     
     private void loadTaskPanel() {
@@ -686,7 +692,7 @@ public class LecturerView extends javax.swing.JFrame {
         btnClear = new javax.swing.JButton();
         jLabel15 = new javax.swing.JLabel();
         txtWeight = new javax.swing.JTextField();
-        btnRefresh = new javax.swing.JButton();
+        jLabel5 = new javax.swing.JLabel();
         panelGrading = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
         comboClassGrade = new javax.swing.JComboBox<>();
@@ -701,7 +707,8 @@ public class LecturerView extends javax.swing.JFrame {
         lblStudentIDGrading = new javax.swing.JLabel();
         btnSetScore = new javax.swing.JButton();
         txtScore = new javax.swing.JTextField();
-        btnRefreshGrade = new javax.swing.JButton();
+        btnRefreshAll = new javax.swing.JButton();
+        lblNumber = new javax.swing.JLabel();
 
         jLabel2.setText("jLabel2");
 
@@ -741,13 +748,13 @@ public class LecturerView extends javax.swing.JFrame {
             SchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(SchedulesLayout.createSequentialGroup()
                 .addGap(24, 24, 24)
-                .addComponent(jLabel3)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(comboPeriod, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, SchedulesLayout.createSequentialGroup()
-                .addContainerGap(20, Short.MAX_VALUE)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 730, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(SchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 730, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(SchedulesLayout.createSequentialGroup()
+                        .addComponent(jLabel3)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(comboPeriod, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(0, 9, Short.MAX_VALUE))
         );
         SchedulesLayout.setVerticalGroup(
             SchedulesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -758,7 +765,7 @@ public class LecturerView extends javax.swing.JFrame {
                     .addComponent(comboPeriod, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(139, Short.MAX_VALUE))
+                .addContainerGap(171, Short.MAX_VALUE))
         );
 
         tabLecturer.addTab("Schedules", Schedules);
@@ -782,9 +789,9 @@ public class LecturerView extends javax.swing.JFrame {
 
         jLabel8.setText("Task Code  : ");
 
-        jLabel9.setText("Task Name : ");
+        jLabel9.setText("Task Name                           : ");
 
-        jLabel10.setText("Description :");
+        jLabel10.setText("Description                          :");
 
         txtTaskDescription.setColumns(20);
         txtTaskDescription.setRows(5);
@@ -794,7 +801,7 @@ public class LecturerView extends javax.swing.JFrame {
 
         txtTaskName.addActionListener(this::txtTaskNameActionPerformed);
 
-        jLabel11.setText("Deadline :");
+        jLabel11.setText("Deadline (YYYY-MM-DD) :");
 
         txtDeadline.addActionListener(this::txtDeadlineActionPerformed);
 
@@ -810,10 +817,7 @@ public class LecturerView extends javax.swing.JFrame {
         btnClear.setText("Clear");
         btnClear.addActionListener(this::btnClearActionPerformed);
 
-        jLabel15.setText("Weight   :");
-
-        btnRefresh.setText("Refresh");
-        btnRefresh.addActionListener(this::btnRefreshActionPerformed);
+        jLabel15.setText("Weight                                 :");
 
         javax.swing.GroupLayout panelTasksLayout = new javax.swing.GroupLayout(panelTasks);
         panelTasks.setLayout(panelTasksLayout);
@@ -835,15 +839,18 @@ public class LecturerView extends javax.swing.JFrame {
                                 .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel9)
                                     .addComponent(jLabel10)
-                                    .addComponent(jLabel11)
+                                    .addGroup(panelTasksLayout.createSequentialGroup()
+                                        .addComponent(jLabel11)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(jLabel5))
                                     .addComponent(jLabel15))
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(txtDeadline)
                                     .addComponent(jScrollPane3)
                                     .addComponent(txtTaskName)
-                                    .addComponent(txtWeight, javax.swing.GroupLayout.PREFERRED_SIZE, 427, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 89, Short.MAX_VALUE)
+                                    .addComponent(txtWeight, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 427, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 15, Short.MAX_VALUE)
                         .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                 .addComponent(btnAddTask, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE)
@@ -855,16 +862,14 @@ public class LecturerView extends javax.swing.JFrame {
                         .addComponent(jLabel4)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(comboClassTask, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnRefresh))))
+                        .addGap(0, 0, Short.MAX_VALUE))))
         );
         panelTasksLayout.setVerticalGroup(
             panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelTasksLayout.createSequentialGroup()
                 .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(comboClassTask, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel4)
-                    .addComponent(btnRefresh))
+                    .addComponent(jLabel4))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 159, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
@@ -896,12 +901,13 @@ public class LecturerView extends javax.swing.JFrame {
                         .addGap(14, 14, 14)
                         .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel11)
-                            .addComponent(txtDeadline, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtWeight, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel15))))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addComponent(txtDeadline, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel5))
+                        .addGap(23, 23, 23)
+                        .addGroup(panelTasksLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel15)
+                            .addComponent(txtWeight, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addContainerGap(22, Short.MAX_VALUE))
         );
 
         tabLecturer.addTab("Tasks", panelTasks);
@@ -950,9 +956,6 @@ public class LecturerView extends javax.swing.JFrame {
         btnSetScore.setText("Set Score");
         btnSetScore.addActionListener(this::btnSetScoreActionPerformed);
 
-        btnRefreshGrade.setText("Refresh");
-        btnRefreshGrade.addActionListener(this::btnRefreshGradeActionPerformed);
-
         javax.swing.GroupLayout panelGradingLayout = new javax.swing.GroupLayout(panelGrading);
         panelGrading.setLayout(panelGradingLayout);
         panelGradingLayout.setHorizontalGroup(
@@ -975,23 +978,20 @@ public class LecturerView extends javax.swing.JFrame {
                                     .addComponent(lblStudentIDGrading, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(btnSetScore, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(txtScore)))
-                            .addComponent(jLabel14))
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addGroup(panelGradingLayout.createSequentialGroup()
-                        .addComponent(jLabel12)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(comboClassGrade, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnRefreshGrade))))
+                            .addComponent(jLabel14)
+                            .addGroup(panelGradingLayout.createSequentialGroup()
+                                .addComponent(jLabel12)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(comboClassGrade, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(0, 13, Short.MAX_VALUE))))
         );
         panelGradingLayout.setVerticalGroup(
             panelGradingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelGradingLayout.createSequentialGroup()
                 .addGroup(panelGradingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel12)
-                    .addComponent(comboClassGrade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnRefreshGrade))
-                .addGap(12, 12, 12)
+                    .addComponent(comboClassGrade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(13, 13, 13)
                 .addComponent(jLabel13)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -1010,29 +1010,41 @@ public class LecturerView extends javax.swing.JFrame {
                         .addComponent(txtScore, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(7, 7, 7)
                         .addComponent(btnSetScore, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 34, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 66, Short.MAX_VALUE)
                         .addComponent(btnSubmitGrade, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap())
         );
 
         tabLecturer.addTab("Grading", panelGrading);
 
+        btnRefreshAll.setText("Refresh All");
+        btnRefreshAll.addActionListener(this::btnRefreshAllActionPerformed);
+
+        lblNumber.setText("Lecturer Code : ");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+            .addGroup(layout.createSequentialGroup()
                 .addGap(23, 23, 23)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(tabLecturer)
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                        .addComponent(jLabel1)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(lblWelcome)
-                        .addGap(12, 12, 12)
-                        .addComponent(btnLogout))
-                    .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.LEADING))
-                .addGap(24, 24, 24))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(lblNumber)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(tabLecturer)
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                                .addComponent(jLabel1)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(lblWelcome)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnRefreshAll)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnLogout))
+                            .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.LEADING))
+                        .addContainerGap(12, Short.MAX_VALUE))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -1041,12 +1053,15 @@ public class LecturerView extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
                     .addComponent(lblWelcome)
-                    .addComponent(btnLogout))
+                    .addComponent(btnLogout)
+                    .addComponent(btnRefreshAll))
+                .addGap(2, 2, 2)
+                .addComponent(lblNumber)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(tabLecturer)
-                .addGap(15, 15, 15))
+                .addGap(12, 12, 12))
         );
 
         pack();
@@ -1242,36 +1257,10 @@ public class LecturerView extends javax.swing.JFrame {
         clearTaskFields();
     }//GEN-LAST:event_btnClearActionPerformed
 
-    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+    private void btnRefreshAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshAllActionPerformed
         // TODO add your handling code here:
-        int selectedIndex = comboClassTask.getSelectedIndex();
-
-        if (selectedIndex < 0 || selectedIndex >= taskScheduleList.size()) {
-            JOptionPane.showMessageDialog(this,
-                    "Please select a class first!",
-                    "Warning",
-                    JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        int idSchedule = taskScheduleList.get(selectedIndex).getId_schedule();
-
-        selectedTaskId = -1;
-        clearTaskFields();
-
-        loadTasks(idSchedule, tableTask);
-    }//GEN-LAST:event_btnRefreshActionPerformed
-
-    private void btnRefreshGradeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshGradeActionPerformed
-        // TODO add your handling code here:
-        if (selectedTaskId < 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Please select a task first!");
-            return;
-        }
-
-        loadStudentTasks(selectedTaskId, tableStudentGrade);
-    }//GEN-LAST:event_btnRefreshGradeActionPerformed
+        refreshAll();
+    }//GEN-LAST:event_btnRefreshAllActionPerformed
 
     /**
      * @param args the command line arguments
@@ -1304,8 +1293,7 @@ public class LecturerView extends javax.swing.JFrame {
     private javax.swing.JButton btnClear;
     private javax.swing.JButton btnDeleteTask;
     private javax.swing.JButton btnLogout;
-    private javax.swing.JButton btnRefresh;
-    private javax.swing.JButton btnRefreshGrade;
+    private javax.swing.JButton btnRefreshAll;
     private javax.swing.JButton btnSetScore;
     private javax.swing.JButton btnSubmitGrade;
     private javax.swing.JButton btnUpdate;
@@ -1323,6 +1311,7 @@ public class LecturerView extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
@@ -1332,6 +1321,7 @@ public class LecturerView extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JScrollPane jScrollPane5;
     private javax.swing.JSeparator jSeparator1;
+    private javax.swing.JLabel lblNumber;
     private javax.swing.JLabel lblStudentIDGrading;
     private javax.swing.JLabel lblWelcome;
     private javax.swing.JPanel panelGrading;

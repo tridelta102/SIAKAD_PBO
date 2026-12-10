@@ -169,16 +169,44 @@ public class EnrollmentDAO {
                         idCard = rs.getInt("id_card");
                     }
                 }
-                
-                // Daftarkan mahasiswa.
-                try (PreparedStatement ps = conn.prepareStatement(insert)) {
+                int idEnrollment;
+
+                try (PreparedStatement ps = conn.prepareStatement(
+                        insert, Statement.RETURN_GENERATED_KEYS)) {
+
                     ps.setInt(1, idStudent);
                     ps.setInt(2, idSchedule);
                     ps.setInt(3, idCard);
+
                     ps.executeUpdate();
+
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+                        if (!keys.next()) {
+                            throw new SQLException("Could not generate id_enrollment");
+                        }
+
+                        idEnrollment = keys.getInt(1);
+                    }
                 }
                 
+                String createTaskDetails
+                        = "INSERT INTO task_detail (id_enrollment, id_task) "
+                        + "SELECT ?, t.id_task "
+                        + "FROM Tasks t "
+                        + "WHERE t.id_schedule = ? "
+                        + "AND NOT EXISTS ("
+                        + "    SELECT 1 FROM task_detail td "
+                        + "    WHERE td.id_enrollment = ? "
+                        + "    AND td.id_task = t.id_task"
+                        + ")";
 
+                try (PreparedStatement ps = conn.prepareStatement(createTaskDetails)) {
+                    ps.setInt(1, idEnrollment);
+                    ps.setInt(2, idSchedule);
+                    ps.setInt(3, idEnrollment);
+
+                    ps.executeUpdate();
+                }
                 conn.commit();
                 return ENROLL_SUCCESS;
 

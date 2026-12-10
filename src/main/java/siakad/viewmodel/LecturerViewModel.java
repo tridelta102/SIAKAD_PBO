@@ -10,6 +10,7 @@ import siakad.model.viewrows.OpenScheduleRow;
 import siakad.dao.TaskDAO;
 import siakad.model.Tasks;
 import siakad.dao.GradeDAO;
+import siakad.dao.StudentDAO;
 import siakad.model.viewrows.StudentTaskRow;
 
 public class LecturerViewModel {
@@ -23,11 +24,14 @@ public class LecturerViewModel {
     
     private final GradeDAO gradeDAO;
     private List<StudentTaskRow> studentTaskRows;
+    
+    private final StudentDAO studentDAO;
 
         public LecturerViewModel(Lecturers lecturer) {
             this.lecturer = lecturer;
             this.scheduleDAO = new ScheduleDAO();
             this.taskDAO = new TaskDAO();
+            this.studentDAO = new StudentDAO();
             
             this.schedules = new ArrayList<>();
             this.tasks = new ArrayList<>();
@@ -78,7 +82,8 @@ public class LecturerViewModel {
         }
         
         public void submitEndGrades(int idSchedule) throws SQLException {
-        gradeDAO.submitEndGrades(idSchedule);
-    }
+            gradeDAO.submitEndGrades(idSchedule);
+            studentDAO.recalculateGpaBySchedule(idSchedule);
+        }
     
 }

@@ -81,6 +81,15 @@ public class AdminView extends javax.swing.JFrame {
         setupSemester();
     }
 
+    
+    private void refreshAll(){
+        initUserManagement();
+        setupRoom();
+        setupProgram();
+        setupFaculty();
+        setupSubject();
+        setupSemester();
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -274,6 +283,7 @@ public class AdminView extends javax.swing.JFrame {
         btnUpdateAdmin = new javax.swing.JButton();
         btnClearAdmin = new javax.swing.JButton();
         txtPasswordAdmin = new javax.swing.JPasswordField();
+        btnRefreshAll = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -1098,6 +1108,8 @@ public class AdminView extends javax.swing.JFrame {
 
         jLabel32.setText("Subject ID");
 
+        txtSubjectID.setEditable(false);
+
         jLabel33.setText("Subject Code");
 
         jLabel34.setText("Subject Name");
@@ -1443,6 +1455,9 @@ public class AdminView extends javax.swing.JFrame {
 
         tabAdmin.addTab("Admin Management", PanelAdminManagement);
 
+        btnRefreshAll.setText("Refresh All");
+        btnRefreshAll.addActionListener(this::btnRefreshAllActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -1460,6 +1475,8 @@ public class AdminView extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(lblWelcome)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnRefreshAll)
+                        .addGap(3, 3, 3)
                         .addComponent(btnLogout)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
@@ -1470,7 +1487,8 @@ public class AdminView extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
                     .addComponent(lblWelcome)
-                    .addComponent(btnLogout))
+                    .addComponent(btnLogout)
+                    .addComponent(btnRefreshAll))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -2107,6 +2125,11 @@ public class AdminView extends javax.swing.JFrame {
     private void btnClearAdminActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearAdminActionPerformed
         clearAdminForm();
     }//GEN-LAST:event_btnClearAdminActionPerformed
+
+    private void btnRefreshAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshAllActionPerformed
+        // TODO add your handling code here:
+        refreshAll();
+    }//GEN-LAST:event_btnRefreshAllActionPerformed
 
     private void initUserManagement() {
         Users currentUser = Session.getCurrentUsers();
@@ -3556,6 +3579,7 @@ public class AdminView extends javax.swing.JFrame {
     private javax.swing.JButton btnDeleteStudent;
     private javax.swing.JButton btnDeleteSubject;
     private javax.swing.JButton btnLogout;
+    private javax.swing.JButton btnRefreshAll;
     private javax.swing.JButton btnUpdateAdmin;
     private javax.swing.JButton btnUpdateFaculty;
     private javax.swing.JButton btnUpdateLecturer;

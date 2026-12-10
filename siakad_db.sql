@@ -260,19 +260,13 @@ CREATE TABLE Task_Detail (
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-
--- =====================================================
--- DATA DUMMY (sedikit, tetapi mencakup semua alur)
--- Semua password dummy = password123 (hash bcrypt, awalan $2a$ agar cocok dengan jBCrypt)
--- Login: adm01 / dsn01 / dsn02 / mhs01 / mhs02
--- =====================================================
-
 INSERT INTO Users (id_user, username, password_hash, role) VALUES
-(1, 'adm01', '$2a$12$CvuJTwYCLFuAXRm1kMm1WOSbOK/2TANcpawoWjOOZG6u5mgl3v7o2', 'admin'),
-(2, 'dsn01', '$2a$12$CvuJTwYCLFuAXRm1kMm1WOSbOK/2TANcpawoWjOOZG6u5mgl3v7o2', 'lecturer'),
-(3, 'dsn02', '$2a$12$CvuJTwYCLFuAXRm1kMm1WOSbOK/2TANcpawoWjOOZG6u5mgl3v7o2', 'lecturer'),
-(4, 'mhs01', '$2a$12$CvuJTwYCLFuAXRm1kMm1WOSbOK/2TANcpawoWjOOZG6u5mgl3v7o2', 'student'),
-(5, 'mhs02', '$2a$12$CvuJTwYCLFuAXRm1kMm1WOSbOK/2TANcpawoWjOOZG6u5mgl3v7o2', 'student');
+(1, 'ADM01', '$2a$12$LkVnX9NQACDYNrqItkA9T.XJTqOJPQTHLLOV08S0G.NONTPB/D4Pu', 'admin'),
+(2, 'DSN01', '$2a$12$RwB09/Mw8H92l1eO0PgVDOJVjS9z8bkDQJA2ByAf5ByN/BgD8Y8UG', 'lecturer'),
+(3, 'DSN02', '$2a$12$A91ppZ9mSYbompjG3Gwc3.tCM2JOx8VYMFl9vxH4yDxSMHSYFalei', 'lecturer'),
+(4, '2023110001', '$2a$12$2LYRIkpKZxPEGeG6FEOT.e5kPY4b4ljXGMu7rVwD24jPYJCP0HIny', 'student'),
+(5, '2023110002', '$2a$12$BMfObF9e6koBiSRmHua0Depcu6fZLgHnR33lwbhNAokYuwlobR9LG', 'student'),
+(6, '2023120001', '$2a$12$7SSZuHQqvM8R6b.51.D0BeFrfDng3aEUHvI6xQgIfnkzRLHlWvCZC', 'student');
 
 INSERT INTO Faculty (id_faculty, code, name) VALUES
 (1, 'FTI', 'Fakultas Teknologi Informasi');
@@ -281,74 +275,30 @@ INSERT INTO Programs (id_program, code, name, id_faculty) VALUES
 (1, 'IF', 'Informatika',      1),
 (2, 'SI', 'Sistem Informasi', 1);
 
-INSERT INTO Room (id_room, code, location, capacity) VALUES
-(1, 'R101', 'Gedung A Lantai 1', 40),
-(2, 'LAB1', 'Gedung B Lantai 1', 30);
+-- Admin
+INSERT INTO `admin` (id_admin, code, name, id_user) VALUES
+(1, 'ADM01', 'Admin Satu', 1);
 
--- Semester 1 sudah lewat (nilai sudah ada), semester 2 sedang berjalan
-INSERT INTO Semesters (id_semester, academic_year, start_date, end_date, academic_term) VALUES
-(1, '2025/2026', '2025-09-01', '2026-01-31', 'Ganjil'),
-(2, '2026/2027', '2026-09-01', '2027-01-31', 'Ganjil');
-
+-- Dosen
 INSERT INTO Lecturers (id_lecturer, code, name, id_program, id_faculty, id_user) VALUES
 (1, 'DSN01', 'Dr. Hendra Wijaya, M.Kom.', 1, 1, 2),
 (2, 'DSN02', 'Dr. Rina Kartika, M.T.',    2, 1, 3);
 
+-- Mahasiswa
 INSERT INTO Students (id_student, number, name, gpa, id_program, id_faculty, id_user) VALUES
-(1, '2023110001', 'Andi Pratama',   'A',  1, 1, 4),
-(2, '2023110002', 'Siti Nurhaliza', 'A-', 2, 1, 5);
+(1, '2023110001', 'Andi Pratama',   NULL, 1, 1, 4),
+(2, '2023110002', 'Siti Nurhaliza', NULL, 1, 1, 5),
+(3, '2023120001', 'Budi Santoso',   NULL, 2, 1, 6);
 
+-- Semester
+INSERT INTO Semesters (id_semester, academic_year, start_date, end_date, academic_term) VALUES
+(1, '2026/2027', '2026-09-01', '2027-01-31', 'Ganjil');
+
+-- Room
+INSERT INTO Room (id_room, code, location, capacity) VALUES
+(1, 'R101', 'Gedung A Lantai 1', 40);
+
+-- Subjects (id_program + id_faculty harus cocok dengan tabel Programs)
 INSERT INTO Subjects (id_subject, code, name, credit, id_program, id_faculty) VALUES
-(1, 'IF101', 'Algoritma dan Pemrograman',        3, 1, 1),
-(2, 'IF102', 'Basis Data',                       3, 1, 1),
-(3, 'SI101', 'Sistem Informasi Manajemen',       3, 2, 1),
-(4, 'IF201', 'Pemrograman Berorientasi Objek',   3, 1, 1);
-
--- Jadwal 1-2: semester 1 (selesai). Jadwal 3-4: semester 2 (registrasi dibuka)
-INSERT INTO Schedules (id_schedule, code, day, start_hour, end_hour, registration_status, quota,
-                       id_subject, id_program, id_faculty, id_lecturer, id_room, id_semester) VALUES
-(1, 'JDW001', 'Monday',    8, 10, 'Closed', NULL, 1, 1, 1, 1, 1, 1),
-(2, 'JDW002', 'Tuesday',  10, 12, 'Closed', NULL, 2, 1, 1, 1, 2, 1),
-(3, 'JDW003', 'Wednesday', 8, 10, 'Open',   30,   4, 1, 1, 1, 1, 2),
-(4, 'JDW004', 'Thursday', 10, 12, 'Open',   NULL, 3, 2, 1, 2, 2, 2);
-
--- Kartu studi (KST), satu per mahasiswa per semester
--- IPS semester 1 Andi = A (dari nilai A dan A-); semester berjalan belum ada IPS
-INSERT INTO Student_Cards (id_card, code, char_semester, id_student, id_semester) VALUES
-(1, 'KST001', NULL, 2, 2),   -- Siti, semester 2
-(2, 'KST002', 'A',  1, 1),   -- Andi, semester 1
-(3, 'KST003', NULL, 1, 2);   -- Andi, semester 2
-
--- Andi: 2 kelas semester 1 (bernilai) + JDW003 (sedang diambil)
--- Siti: JDW003 dan JDW004 (sedang diambil)
--- Andi belum mengambil JDW004, jadi masih muncul di tab Registrasi
--- id_card harus kartu milik mahasiswa itu pada semester yang sama dengan jadwalnya
-INSERT INTO Enrollments (id_enrollment, id_student, id_schedule, id_card) VALUES
-(1, 1, 1, 2),
-(2, 1, 2, 2),
-(3, 1, 3, 3),
-(4, 2, 3, 1),
-(5, 2, 4, 1);
-
--- Nilai semester 1 (riwayat, untuk transkrip)
-INSERT INTO Grades (id_grade, end_grade, char_grade, id_enrollment) VALUES
-(1, 90.5, 'A',  1),
-(2, 85.0, 'A-', 2);
-
--- weight = bobot relatif; nilai akhir = SUM(skor x bobot) / SUM(bobot)
-INSERT INTO Tasks (id_task, code, name, description, deadline, weight, id_schedule) VALUES
-(1, 'TGS001', 'Tugas 1 PBO', 'Membuat kelas dan objek sederhana', '2026-12-20', 1,   3),
-(2, 'TGS002', 'Tugas 2 PBO', 'Implementasi pewarisan',           '2027-01-10', 2,   3),
-(3, 'TGS003', 'Tugas 1 SIM', 'Analisis sistem informasi',         '2026-12-22', 1.5, 4);
-
--- Beragam status: sudah dikumpulkan dan dinilai, dikumpulkan belum dinilai, belum dikumpulkan
-INSERT INTO Task_Detail (id_taskdetail, id_enrollment, id_task, submitted_at, score) VALUES
-(1, 3, 1, '2026-12-01', 90),
-(2, 4, 1, '2026-12-02', 80),
-(3, 3, 2, NULL,         NULL),
-(4, 4, 2, NULL,         NULL),
-(5, 5, 3, '2026-12-03', NULL);
-
--- Admin (akun adm01)
-INSERT INTO `admin` (id_admin, code, name, id_user) VALUES
-(1, 'ADM01', 'Admin Satu', 1);
+(1, 'IF101', 'Pemrograman Berorientasi Objek', 3, 1, 1),
+(2, 'SI101', 'Basis Data',                     3, 2, 1);

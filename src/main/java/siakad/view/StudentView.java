@@ -13,7 +13,9 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
+import siakad.auth.Session;
 import siakad.dao.EnrollmentDAO;
+import siakad.model.Students;
 import siakad.model.Tasks;
 import siakad.model.viewrows.OpenScheduleRow;
 import siakad.model.viewrows.StudentEnrollmentRow;
@@ -28,7 +30,8 @@ public class StudentView extends javax.swing.JFrame {
     private StudentViewModel studentViewModel = new StudentViewModel();
     private List<Semesters> studentSemesterOptions = new ArrayList<>();
     
-    private final int currentStudentId = 1;
+    private final Students currentUser = (Students) Session.getCurrentUsers();
+    private final int currentStudentId = currentUser.getId_student();
 
     private DefaultTableModel studentCardTableModel;
     private DefaultTableModel registrationTableModel;
@@ -57,6 +60,10 @@ public class StudentView extends javax.swing.JFrame {
         initStudentTaskTable();
         loadStudentClassCombo(currentStudentId);
 
+        if (currentUser != null && currentUser.getName() != null) {
+            lblWelcome.setText("Welcome, " + currentUser.getName());
+        }
+        
         // Event listeners
         comboPeriod.addActionListener(e
                 -> loadStudentCardTable(currentStudentId));
@@ -690,6 +697,15 @@ public class StudentView extends javax.swing.JFrame {
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // TODO add your handling code here:
+        int ok = JOptionPane.showConfirmDialog(this,
+                "Are you sure want to log out?", "Logout", JOptionPane.YES_NO_OPTION);
+        if (ok != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        Session.Logout();                
+        new LoginView().setVisible(true); 
+        this.dispose();
     }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void btnCancelClassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelClassActionPerformed

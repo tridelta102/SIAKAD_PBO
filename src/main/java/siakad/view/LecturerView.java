@@ -13,7 +13,7 @@ import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
-import siakad.dao.GradeDAO;
+import siakad.auth.Session;
 import siakad.dao.SemesterDAO;
 import siakad.dao.TaskDAO;
 import siakad.model.Lecturers;
@@ -40,11 +40,12 @@ public class LecturerView extends javax.swing.JFrame {
     
     private final SemesterDAO semesterDAO = new SemesterDAO();
     private final TaskDAO taskdao = new TaskDAO();
-    private final GradeDAO gradeDAO = new GradeDAO();
     
     private List<Semesters> semesterList = new ArrayList<>();
     private List<OpenScheduleRow> taskScheduleList = new ArrayList<>();
     private List<OpenScheduleRow> gradeScheduleList = new ArrayList<>();
+    
+    private final Lecturers currentUser = (Lecturers) Session.getCurrentUsers();
     
     private boolean scheduleLoaded = false;
     private boolean taskLoaded = false;
@@ -59,13 +60,7 @@ public class LecturerView extends javax.swing.JFrame {
     public LecturerView() {
         initComponents();
 
-        lecturerViewModel = new LecturerViewModel(
-                new Lecturers(
-                        1, "DSN01", "Dr. Hendra Wijaya, M.Kom.",
-                        1, 1, 2,
-                        "$2a$12$CvuJTwYCLFuAXRm1kMm1WOSbOK/2TANcpawoWjOOZG6u5mgl3v7o2"
-                )
-        );
+        lecturerViewModel = new LecturerViewModel(currentUser);
 
         // Initialize tables
         initScheduleTable();
@@ -91,6 +86,10 @@ public class LecturerView extends javax.swing.JFrame {
         // Initial panel
         loadSchedulePanel();
         scheduleLoaded = true;
+        
+        if (currentUser != null && currentUser.getName() != null) {
+            lblWelcome.setText("Welcome, " + currentUser.getName());
+        }
     }
     
     private void loadTaskPanel() {
@@ -1061,6 +1060,15 @@ public class LecturerView extends javax.swing.JFrame {
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // TODO add your handling code here:
+        int ok = JOptionPane.showConfirmDialog(this,
+                "Are you sure want to log out?", "Logout", JOptionPane.YES_NO_OPTION);
+        if (ok != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        Session.Logout();
+        new LoginView().setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void comboPeriodActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_comboPeriodActionPerformed

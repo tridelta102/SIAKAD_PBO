@@ -24,6 +24,15 @@ public class LoginView extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }
 
+    public void showInfo(){
+        JOptionPane.showMessageDialog(
+                this,
+                "Login Success!",
+                "Login Success",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -144,10 +153,13 @@ public class LoginView extends javax.swing.JFrame {
 
             String role = user.getRole();
             if ("admin".equalsIgnoreCase(role)) {
+                showInfo();
                 new AdminView().setVisible(true);
             } else if ("lecturer".equalsIgnoreCase(role)) {
+                showInfo();
                 new LecturerView().setVisible(true);
             } else if ("student".equalsIgnoreCase(role)) {
+                showInfo();
                 new StudentView().setVisible(true);
             } else {
                 Session.Logout();

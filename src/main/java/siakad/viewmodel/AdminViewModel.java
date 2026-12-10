@@ -9,7 +9,9 @@ import java.util.List;
 import siakad.auth.PasswordUtil;
 import siakad.auth.Session;
 import siakad.dao.AdminDAO;
+import siakad.dao.FacultyDAO;
 import siakad.dao.LecturerDAO;
+import siakad.dao.ProgramDAO;
 import siakad.dao.RoomDAO;
 import siakad.dao.ScheduleDAO;
 import siakad.dao.SemesterDAO;
@@ -17,7 +19,9 @@ import siakad.dao.StudentDAO;
 import siakad.dao.SubjectDAO;
 import siakad.dao.UserDAO;
 import siakad.db.DatabaseConnection;
+import siakad.model.Faculty;
 import siakad.model.Lecturers;
+import siakad.model.Programs;
 import siakad.model.Room;
 import siakad.model.Schedules;
 import siakad.model.Semesters;
@@ -100,6 +104,8 @@ public class AdminViewModel {
     private final RoomDAO roomDAO;
     private final SemesterDAO semesterDAO;
     private final ScheduleDAO scheduleDAO;
+    private final FacultyDAO facultyDAO = new FacultyDAO();
+    private final ProgramDAO programDAO = new ProgramDAO();
 
     private List<Students> students;
     private List<Lecturers> lecturers;
@@ -378,5 +384,90 @@ public class AdminViewModel {
 
     public void deleteSchedule(int idSchedule) throws SQLException {
         scheduleDAO.delete(idSchedule);
+    }
+    
+    // ==================== FACULTY CRUD ====================
+    public boolean addFaculty(Faculty faculty) {
+        return facultyDAO.add(faculty);
+    }
+
+    public List<Faculty> loadFaculty() {
+        return facultyDAO.load();
+    }
+
+    public boolean updateFaculty(Faculty faculty) {
+        return facultyDAO.update(faculty);
+    }
+
+    public boolean deleteFaculty(int idFaculty) {
+        return facultyDAO.delete(idFaculty);
+    }
+
+    // ==================== PROGRAMS CRUD ====================
+    public boolean addProgram(Programs program) {
+        return programDAO.add(program);
+    }
+
+    public List<Programs> loadProgram() {
+        return programDAO.load();
+    }
+
+    public boolean updateProgram(Programs program) {
+        return programDAO.update(program);
+    }
+
+    public boolean deleteProgram(int idProgram) {
+        return programDAO.delete(idProgram);
+    }
+
+    // ==================== ROOMS CRUD ====================
+    public boolean addRoom(Room room) {
+        return roomDAO.add(room);
+    }
+
+    public List<Room> loadRoom() {
+        return roomDAO.load();
+    }
+
+    public boolean updateRoom(Room room) {
+        return roomDAO.update(room);
+    }
+
+    public boolean deleteRoom(int idRoom) {
+        return roomDAO.delete(idRoom);
+    }
+
+    // ==================== SEMESTERS CRUD ====================
+    public boolean addSemester(Semesters semester) {
+        return semesterDAO.add(semester);
+    }
+
+    public List<Semesters> loadSemester() throws SQLException {
+        return semesterDAO.load();
+    }
+
+    public boolean updateSemester(Semesters semester) {
+        return semesterDAO.update(semester);
+    }
+
+    public boolean deleteSemester(int idSemester) {
+        return semesterDAO.delete(idSemester);
+    }
+
+    // ==================== SUBJECTS CRUD ====================
+    public boolean addSubject(Subjects subject) {
+        return subjectDAO.add(subject);
+    }
+
+    public List<Subjects> loadSubject() {
+        return subjectDAO.load();
+    }
+
+    public boolean updateSubject(Subjects subject) {
+        return subjectDAO.update(subject);
+    }
+
+    public boolean deleteSubject(int idSubject) {
+        return subjectDAO.delete(idSubject);
     }
 }

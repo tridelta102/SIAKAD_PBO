@@ -39,6 +39,6 @@ public class Room {
     
     @Override
     public String toString() {
-        return code;   // dipakai combobox (misalnya di form Jadwal)
+        return code;
     }
 }

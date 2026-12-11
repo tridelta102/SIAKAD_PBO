@@ -1,9 +1,5 @@
 package siakad.model;
 
-/**
- * Admin profile. The login username is always the admin code.
- * The class name follows the existing table name {@code admin}.
- */
 public class admin extends Users {
 
     private final int id_admin;

@@ -44,19 +44,18 @@ public class StudentView extends javax.swing.JFrame {
      */
     public StudentView() {
         initComponents();
-
-        // Initialize ViewModel
+        
         studentViewModel = new StudentViewModel();
 
-        // Student Card
+        //student Card
         initStudentCardTable();
         loadStudentPeriodCombo(currentStudentId);
 
-        // Registration
+        //registration
         initRegistrationTable();
         loadRegistrationTable();
 
-        // Assignment
+        //tasks
         initStudentTaskTable();
         loadStudentClassCombo(currentStudentId);
 
@@ -64,7 +63,6 @@ public class StudentView extends javax.swing.JFrame {
             lblWelcome.setText("Welcome, " + currentUser.getName());
         }
         
-        // Event listeners
         comboPeriod.addActionListener(e
                 -> loadStudentCardTable(currentStudentId));
 
@@ -279,7 +277,7 @@ public class StudentView extends javax.swing.JFrame {
         }
     }
     
-    //tab Assignment
+    //tab tasks
     private void initStudentTaskTable() {
         studentTaskTableModel = new DefaultTableModel(
             new Object[]{

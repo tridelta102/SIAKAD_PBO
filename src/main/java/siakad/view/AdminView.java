@@ -2713,7 +2713,6 @@ public class AdminView extends javax.swing.JFrame {
 
             int idProgram = selectedProgram.getIdProgram();
 
-            // Filter Subject
             for (Subjects subject : allScheduleSubjects) {
                 if (subject.getIdProgram() == idProgram) {
                     scheduleSubjectOptions.add(subject);
@@ -2724,7 +2723,6 @@ public class AdminView extends javax.swing.JFrame {
                 }
             }
 
-            // Filter Lecturer
             for (Lecturers lecturer : allScheduleLecturers) {
                 if (lecturer.getId_program() == idProgram) {
                     scheduleLecturerOptions.add(lecturer);
@@ -2784,7 +2782,6 @@ public class AdminView extends javax.swing.JFrame {
                 return;
             }
 
-            // Convert row index in case the table uses sorting
             selectedRow = tableSchedule.convertRowIndexToModel(selectedRow);
 
             selectedSchedule = scheduleOptions.get(selectedRow);
@@ -2800,7 +2797,6 @@ public class AdminView extends javax.swing.JFrame {
                     selectedSchedule.getRegistration_status().name()
             );
 
-            // Select related ComboBox items by their IDs
             selectScheduleFacultyAndProgram(
                     selectedSchedule.getId_faculty(),
                     selectedSchedule.getId_program()
@@ -3228,7 +3224,7 @@ public class AdminView extends javax.swing.JFrame {
         return new Faculty(idFaculty, code, name);
     }
 
-// ===== PROGRAM =====
+// Program
     private void setupProgram() {
         DefaultTableModel model = new DefaultTableModel(
                 new Object[]{"Program ID", "Code", "Name"}, 0) {
@@ -3317,7 +3313,6 @@ public class AdminView extends javax.swing.JFrame {
         refreshSubjectTable();
     }
 
-// Isi combo program Subject sesuai faculty yang dipilih
     private void refreshSubjectProgramCombo() {
         FacultyOption faculty = getSelectedFaculty(ComboFacultySubject);
         subjectProgramOptions = (faculty == null)
@@ -3506,7 +3501,6 @@ public class AdminView extends javax.swing.JFrame {
         tblSemester.clearSelection();
     }
 
-// Ubah teks yyyy-MM-dd menjadi java.sql.Date, null kalau formatnya salah
     private java.sql.Date parseDate(String text, String fieldName) {
         try {
             return java.sql.Date.valueOf(text.trim());

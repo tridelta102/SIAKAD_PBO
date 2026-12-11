@@ -19,7 +19,7 @@ public class OpenScheduleRow {
             private int start_hour;
             private int end_hour;
             private String room_code;
-            private int seatsLeft; // COALESCE(quota, capacity) dikurangi jumlah enrollment
+            private int seatsLeft;
             private int id_semester;
             private String academic_year;
             private String academic_term;

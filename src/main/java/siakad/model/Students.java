@@ -1,8 +1,5 @@
 package siakad.model;
 
-/**
- * Student profile. The login username is always the student number (NIM).
- */
 public class Students extends Users {
 
     private final int id_student;

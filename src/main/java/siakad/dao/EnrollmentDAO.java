@@ -89,7 +89,6 @@ public class EnrollmentDAO {
                 int quota;
                 String status;
 
-                // Lock jadwal selama proses pendaftaran.
                 try (PreparedStatement ps = conn.prepareStatement(checkSchedule)) {
                     ps.setInt(1, idSchedule);
 
@@ -110,7 +109,6 @@ public class EnrollmentDAO {
                     return ENROLL_CLOSED;
                 }
 
-                // Periksa apakah mahasiswa sudah terdaftar.
                 try (PreparedStatement ps = conn.prepareStatement(checkDuplicate)) {
                     ps.setInt(1, idStudent);
                     ps.setInt(2, idSchedule);
@@ -123,7 +121,6 @@ public class EnrollmentDAO {
                     }
                 }
 
-                // Hitung jumlah mahasiswa yang sudah terdaftar.
                 int enrolledCount;
 
                 try (PreparedStatement ps = conn.prepareStatement(countEnrollment)) {

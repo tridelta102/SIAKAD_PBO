@@ -250,8 +250,6 @@ public class AdminViewModel {
         studentDAO.delete(idStudent);
     }
 
-    // ==================== LECTURERS CRUD ====================
-
     public List<Lecturers> loadLecturers() throws SQLException {
         this.lecturers = lecturerDAO.load();
         return lecturers;
@@ -386,7 +384,6 @@ public class AdminViewModel {
         scheduleDAO.delete(idSchedule);
     }
     
-    // ==================== FACULTY CRUD ====================
     public boolean addFaculty(Faculty faculty) {
         return facultyDAO.add(faculty);
     }
@@ -403,7 +400,6 @@ public class AdminViewModel {
         return facultyDAO.delete(idFaculty);
     }
 
-    // ==================== PROGRAMS CRUD ====================
     public boolean addProgram(Programs program) {
         return programDAO.add(program);
     }
@@ -424,7 +420,6 @@ public class AdminViewModel {
         return programDAO.loadByFaculty(idFaculty);
     }
 
-    // ==================== ROOMS CRUD ====================
     public boolean addRoom(Room room) {
         return roomDAO.add(room);
     }
@@ -441,7 +436,6 @@ public class AdminViewModel {
         return roomDAO.delete(idRoom);
     }
 
-    // ==================== SEMESTERS CRUD ====================
     public boolean addSemester(Semesters semester) {
         return semesterDAO.add(semester);
     }
@@ -458,7 +452,6 @@ public class AdminViewModel {
         return semesterDAO.delete(idSemester);
     }
 
-    // ==================== SUBJECTS CRUD ====================
     public boolean addSubject(Subjects subject) {
         return subjectDAO.add(subject);
     }

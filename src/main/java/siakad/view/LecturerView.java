@@ -62,16 +62,16 @@ public class LecturerView extends javax.swing.JFrame {
 
         lecturerViewModel = new LecturerViewModel(currentUser);
 
-        // Initialize tables
+        // inisiasi
         initScheduleTable();
         initTaskTable(tableTask);
         initClassGradeTable();
         initStudentGradeTable();
 
-        // Load semester
+        // load combo box semester
         loadSemesterComboBox();
 
-        // Initialize listeners
+        // inisiasi listener
         initPeriodListener();
         initTaskTableListener(tableTask);
         initGradeTaskTableListener();
@@ -80,10 +80,9 @@ public class LecturerView extends javax.swing.JFrame {
         initScheduleListener(comboClassTask, tableTask);
         initGradeScheduleListener();
 
-        // Tab listener
+        // tab listener
         initTabListener();
 
-        // Initial panel
         loadSchedulePanel();
         scheduleLoaded = true;
         
@@ -247,7 +246,7 @@ public class LecturerView extends javax.swing.JFrame {
         });
     }
     
-        private void initTaskTable(JTable table) {
+    private void initTaskTable(JTable table) {
         TaskTableModel = new DefaultTableModel();
         TaskTableModel.addColumn("Task ID");
         TaskTableModel.addColumn("Task Code");
@@ -324,15 +323,13 @@ public class LecturerView extends javax.swing.JFrame {
     }
     
     private void initGradeTaskTableListener() {
-    tableClassGrade.getSelectionModel()
-            .addListSelectionListener(e -> {
+    tableClassGrade.getSelectionModel().addListSelectionListener(e -> {
 
         if (!e.getValueIsAdjusting()) {
             int selectedRow = tableClassGrade.getSelectedRow();
 
             if (selectedRow >= 0) {
-                int modelRow =
-                        tableClassGrade.convertRowIndexToModel(selectedRow);
+                int modelRow = tableClassGrade.convertRowIndexToModel(selectedRow);
 
                 selectedTaskId = (int) ClassGradeTableModel.getValueAt(
                         modelRow, 0
@@ -355,8 +352,7 @@ public class LecturerView extends javax.swing.JFrame {
     });
 }
       
-    private void initScheduleListener(
-            JComboBox comboBox, JTable table) {
+    private void initScheduleListener(JComboBox comboBox, JTable table) {
 
         comboBox.addActionListener(e -> {
             int selectedIndex = comboBox.getSelectedIndex();
@@ -425,9 +421,7 @@ public class LecturerView extends javax.swing.JFrame {
         }
     }
     
-    private void loadScheduleComboBox(
-            JComboBox combobox,
-            List<OpenScheduleRow> schedules) {
+    private void loadScheduleComboBox(JComboBox combobox, List<OpenScheduleRow> schedules) {
 
         combobox.removeAllItems();
 
@@ -473,16 +467,13 @@ public class LecturerView extends javax.swing.JFrame {
     }
     
     
-    private Tasks buildTasks(){
+    private Tasks buildTasks() {
         String taskcode = txtTaskCode.getText().trim();
         String taskname = txtTaskName.getText().trim();
         String description = txtTaskDescription.getText().trim();
-        
         String deadline = txtDeadline.getText().trim();
-        LocalDate taskdeadline = LocalDate.parse(deadline);
-        
         String weight = txtWeight.getText().trim();
-        double taskweight = Double.parseDouble(weight);
+
         int selectedIndex = comboClassTask.getSelectedIndex();
 
         if (selectedIndex < 0) {
@@ -490,27 +481,42 @@ public class LecturerView extends javax.swing.JFrame {
             return null;
         }
 
-        try{
-            int idschedule = taskScheduleList.get(selectedIndex).getId_schedule();
-            
-        if ( taskcode.isEmpty() || taskname.isEmpty() || description.isEmpty()
-                || deadline.isEmpty() || weight.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "All field must be filled!",
+        if (taskcode.isEmpty() || taskname.isEmpty()
+                || description.isEmpty() || deadline.isEmpty()
+                || weight.isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "All fields must be filled!",
                     "Warning",
-                    JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.WARNING_MESSAGE
+            );
             return null;
         }
-            return new Tasks(0, taskcode, taskname, description, taskdeadline, taskweight, idschedule);
-            
+
+        try {
+            LocalDate taskdeadline = LocalDate.parse(deadline);
+            double taskweight = Double.parseDouble(weight);
+
+            int idSchedule = taskScheduleList.get(selectedIndex).getId_schedule();
+
+            return new Tasks(
+                    0, taskcode, taskname, description,
+                    taskdeadline, taskweight, idSchedule
+            );
+
         } catch (java.time.format.DateTimeParseException ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Date format must be yyyy-MM-dd!");
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Date format must be yyyy-MM-dd!"
+            );
             return null;
 
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this,
-                    "weight must be numbers!");
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Weight must be a valid number!"
+            );
             return null;
         }
     }
@@ -583,31 +589,6 @@ public class LecturerView extends javax.swing.JFrame {
                 task.getName()
             });
         }
-    }
-    
-    private void initGradeScheduleListener(JComboBox combobox) {
-        combobox.addActionListener(e -> {
-            int selectedIndex = combobox.getSelectedIndex();
-
-            if (selectedIndex >= 0) {
-                OpenScheduleRow selectedSchedule = gradeScheduleList.get(selectedIndex);
-
-                try {
-                    lecturerViewModel.loadTasksBySchedule(
-                            selectedSchedule.getId_schedule()
-                    );
-
-                    displayGradeTasks();
-
-                    StudentGradeTableModel.setRowCount(0);
-                    selectedTaskId = -1;
-
-                } catch (SQLException ex) {
-                    JOptionPane.showMessageDialog(this,
-                            "Failed to load tasks: " + ex.getMessage());
-                }
-            }
-        });
     }
     
     private void setTaskScore() {
